@@ -1,0 +1,20 @@
+[build]
+  publish  = "public"
+  functions = "netlify/functions"
+
+# Friendly path for the dashboard's only data endpoint.
+[[redirects]]
+  from   = "/api/data"
+  to     = "/.netlify/functions/redcap"
+  status = 200
+
+[functions]
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options        = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy        = "no-referrer"
+    Permissions-Policy     = "geolocation=(), camera=(), microphone=()"

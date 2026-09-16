@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>SENTINEL-01 Oudtshoorn &mdash; Recruitment &amp; Visit Tracking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --page:#f7f7f6; --card:#ffffff;
+    --text-primary:#111111; --text-secondary:#4d4d4d; --muted:#7a7a7a;
+    --grid:#e2e2df; --border:#cfcfca;
+    --blue:#2a78d6; --orange:#eb6834; --aqua:#1baf7a; --yellow:#eda100;
+    --magenta:#e87ba4; --green:#008300; --violet:#4a3aa7; --red:#e34948;
+    --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+    --good-bg:#e6f6e3; --warning-bg:#fff2d6; --critical-bg:#fbe6e6; --neutral-bg:#eef1f6;
+    --radius:0px;
+    color-scheme: light;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--page); color:var(--text-primary);
+    font-family: Arial, Helvetica, "Helvetica Neue", sans-serif;
+    line-height:1.4; font-size:12.5px;
+  }
+  a{color:var(--blue);}
+  .wrap{max-width:1480px; margin:0 auto; padding:0 20px 50px;}
+
+  /* ---------- sample-data ribbon ---------- */
+  .ribbon{
+    background:#2a2a28; color:#f2e6c4; text-align:center; font-size:11.5px;
+    font-weight:700; padding:6px 12px; letter-spacing:.4px; text-transform:uppercase;
+  }
+
+  /* ---------- header ---------- */
+  header.top{
+    padding:16px 0 12px; display:flex; justify-content:space-between; align-items:flex-end;
+    flex-wrap:wrap; gap:10px; border-bottom:2px solid var(--text-primary); margin-bottom:4px;
+  }
+  .eyebrow{ text-transform:uppercase; letter-spacing:1.2px; font-size:10.5px; color:var(--muted); font-weight:700;}
+  h1{font-size:19px; margin:2px 0 3px; font-weight:700; letter-spacing:-.2px;}
+  .subtitle{color:var(--text-secondary); font-size:12px;}
+  .meta{font-size:11px; color:var(--muted); margin-top:4px;}
+
+  .rag-strip{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-size:10.8px; color:var(--text-secondary);
+    border:1px solid var(--border); padding:5px 10px; background:#fbfbfa;
+  }
+  .rag-strip .rs-title{font-weight:700; text-transform:uppercase; letter-spacing:.4px; font-size:9.5px; color:var(--muted); margin-right:2px;}
+  .rag-strip .rs-item{display:flex; align-items:center; gap:4px; white-space:nowrap;}
+  .rag-strip .rs-dot{width:8px; height:8px; display:inline-block; flex:none;}
+
+  /* ---------- site tabs ---------- */
+  .site-tabs{
+    display:flex; gap:0; flex-wrap:wrap; margin:14px 0 16px; border-bottom:1px solid var(--border);
+  }
+  .site-tab{
+    padding:8px 15px; border:none; border-right:1px solid var(--border); background:#efefec; font-size:12px; font-weight:700;
+    color:var(--text-secondary); cursor:pointer; margin-bottom:-1px;
+  }
+  .site-tab:hover{background:#e6e6e2; color:var(--text-primary);}
+  .site-tab.active{color:#fff; background:var(--text-primary);}
+  .site-tab .n{opacity:.65; font-weight:500;}
+
+  /* ---------- card ---------- */
+  .card{
+    background:var(--card); border:1px solid var(--border);
+    padding:14px 16px; margin-bottom:14px;
+  }
+  .card h2{font-size:12.5px; margin:0 0 3px; font-weight:700; text-transform:uppercase; letter-spacing:.5px;}
+  .card .cap{font-size:11px; color:var(--muted); margin-bottom:12px; max-width:960px;}
+  .card .cap b{color:var(--text-secondary);}
+  .section-head{display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin-bottom:2px; border-bottom:2px solid var(--text-primary); padding-bottom:6px;}
+  .tag-new{font-size:9.5px; text-transform:uppercase; letter-spacing:.4px; font-weight:700; color:#4d4d4d; background:#efefec; border:1px solid var(--border); padding:2px 7px;}
+
+  /* ---------- top panel: single-row arm bands ---------- */
+  .arm-row{
+    display:flex; align-items:stretch; background:var(--card); border:1px solid var(--border);
+    border-left:4px solid var(--blue); margin-bottom:10px; flex-wrap:wrap;
+  }
+  .arm-row.household{border-left-color:var(--violet);}
+  .arm-label{
+    width:186px; flex:none; padding:10px 14px; display:flex; flex-direction:column; justify-content:center;
+    border-right:1px solid var(--grid);
+  }
+  .arm-label .name{font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:.3px; white-space:nowrap;}
+  .arm-label .rag{margin-top:6px; white-space:normal;}
+  .arm-tiles{display:flex; flex:1 1 auto; flex-wrap:wrap;}
+  .tile{
+    padding:9px 14px; border-right:1px solid var(--grid); min-width:96px; display:flex; flex-direction:column; justify-content:center;
+  }
+  .tile .v{font-size:19px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1;}
+  .tile .l{font-size:9.7px; color:var(--muted); text-transform:uppercase; letter-spacing:.3px; margin-top:2px;}
+  .tile .sub{font-size:10px; color:var(--text-secondary); margin-top:1px;}
+  .arm-target{
+    width:290px; flex:none; padding:9px 14px; border-left:1px solid var(--grid);
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .arm-target .t-label{font-size:9.7px; color:var(--muted); text-transform:uppercase; letter-spacing:.3px;}
+  .arm-target .t-row{display:flex; align-items:baseline; justify-content:space-between; margin-top:2px;}
+  .arm-target .t-big{font-size:19px; font-weight:700;}
+  .meter{height:6px; background:var(--grid); overflow:hidden; margin-top:5px;}
+  .meter > span{display:block; height:100%;}
+  .arm-target .t-foot{font-size:9.7px; color:var(--muted); margin-top:4px;}
+
+  .mini-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:16px;}
+  .mini-card{background:var(--card); border:1px solid var(--border); padding:10px 14px;}
+  .mini-card .v{font-size:17px; font-weight:700;}
+  .mini-card .l{font-size:9.7px; color:var(--muted); text-transform:uppercase; letter-spacing:.3px; margin-top:2px;}
+  .mini-card .sub{font-size:10px; color:var(--text-secondary); margin-top:3px;}
+
+  /* ---------- RAG badge ---------- */
+  .rag{display:inline-flex; align-items:center; gap:5px; font-size:10.3px; font-weight:700; padding:2px 7px; white-space:nowrap; text-transform:uppercase; letter-spacing:.3px;}
+  .rag.green{background:var(--good-bg); color:#0a5c0a;}
+  .rag.amber{background:var(--warning-bg); color:#7a5200;}
+  .rag.red{background:var(--critical-bg); color:#9c2626;}
+  .rag.neutral{background:var(--neutral-bg); color:var(--text-secondary);}
+  .rag .dot{width:6px; height:6px; display:inline-block;}
+  .rag.green .dot{background:var(--good);}
+  .rag.amber .dot{background:#b9820a;}
+  .rag.red .dot{background:var(--critical);}
+  .rag.neutral .dot{background:var(--muted);}
+
+  /* ---------- tables ---------- */
+  table{width:100%; border-collapse:collapse; font-size:11.8px;}
+  th{
+    text-align:left; padding:6px 9px; border-bottom:2px solid var(--text-primary); color:var(--text-secondary);
+    font-weight:700; font-size:10px; text-transform:uppercase; letter-spacing:.3px; white-space:nowrap;
+  }
+  td{padding:6px 9px; border-bottom:1px solid var(--grid); vertical-align:middle;}
+  tbody tr:hover{background:#f7f7f4;}
+  .num{font-variant-numeric:tabular-nums; text-align:right;}
+  .site-link{background:none; border:none; color:var(--blue); font-weight:700; cursor:pointer; padding:0; font-size:11.8px; text-align:left;}
+  .site-link:hover{text-decoration:underline;}
+  .table-scroll{overflow-x:auto;}
+  .muted-cell{color:var(--muted);}
+
+  /* ---------- stacked bar (follow-up) ---------- */
+  .fu-row{display:grid; grid-template-columns:44px 1fr 70px; gap:8px; align-items:center; padding:4px 0;}
+  .fu-row .wk{font-size:11px; font-weight:700; color:var(--text-secondary);}
+  .fu-track{display:flex; height:16px; overflow:hidden; background:var(--grid); border:1px solid var(--grid);}
+  .fu-seg{height:100%;}
+  .fu-count{font-size:10.5px; color:var(--muted); text-align:right; font-variant-numeric:tabular-nums;}
+  .fu-legend{display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; padding-top:8px; border-top:1px solid var(--grid); font-size:10.5px;}
+  .fu-legend .li{display:flex; align-items:center; gap:5px;}
+  .fu-legend .sw{width:10px; height:10px; display:inline-block;}
+  .fu-subtitle{font-size:11px; font-weight:700; color:var(--text-secondary); margin:14px 0 4px; text-transform:uppercase; letter-spacing:.3px;}
+  .fu-subtitle:first-of-type{margin-top:2px;}
+
+  /* ---------- why leave bars ---------- */
+  .leave-cols{display:grid; grid-template-columns:1.4fr 1fr; gap:20px;}
+  @media(max-width:900px){.leave-cols{grid-template-columns:1fr;}}
+  .bar-row{margin-bottom:7px;}
+  .bar-row .lbl{display:flex; justify-content:space-between; font-size:11.3px; margin-bottom:2px;}
+  .bar-row .lbl .n{font-weight:700; font-variant-numeric:tabular-nums;}
+  .bar-track{height:13px; background:var(--grid); overflow:hidden;}
+  .bar-fill{height:100%;}
+  .bar-row.sub{margin-left:16px;}
+  .bar-row.sub .lbl{color:var(--text-secondary); font-size:10.8px;}
+  .bar-row.sub .bar-track{height:9px;}
+  .parent-label{font-size:11.3px; font-weight:700; margin:12px 0 6px; color:var(--text-primary); text-transform:uppercase; letter-spacing:.3px;}
+  .parent-label:first-child{margin-top:0;}
+
+  /* ---------- intensive monitoring ---------- */
+  .im-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px;}
+  .im-card{border:1px solid var(--border); padding:11px 14px; background:#fbfbfa;}
+  .im-card h4{font-size:11.5px; margin:0 0 6px; text-transform:uppercase; letter-spacing:.3px;}
+  .im-big{font-size:18px; font-weight:700;}
+  .im-meter{height:5px; background:var(--grid); overflow:hidden; margin:7px 0;}
+  .im-meter > span{display:block; height:100%;}
+  .im-breakdown{display:flex; gap:9px; flex-wrap:wrap; font-size:10.5px; color:var(--text-secondary); margin-top:5px;}
+  .im-breakdown .b{display:flex; align-items:center; gap:4px;}
+  .im-breakdown .sw{width:7px;height:7px;display:inline-block;}
+  .im-note{font-size:10.5px; color:var(--muted); margin-top:7px;}
+
+  /* ---------- heatmap ---------- */
+  .heat-table{border-collapse:separate; border-spacing:2px;}
+  .heat-table th{border-bottom:none; padding:5px 7px;}
+  .heat-table td.hcell{
+    text-align:center; padding:7px 4px; font-weight:700; font-variant-numeric:tabular-nums;
+    font-size:11px; min-width:44px; border-bottom:none;
+  }
+  .heat-table td.sitecell{font-weight:700; border-bottom:none; padding:7px 9px; white-space:nowrap;}
+  .hcell.na{background:#efefec; color:var(--muted); font-weight:500;}
+  .hcell.g{background:var(--good-bg); color:#0a5c0a;}
+  .hcell.a{background:var(--warning-bg); color:#7a5200;}
+  .hcell.r{background:var(--critical-bg); color:#9c2626;}
+
+  /* ---------- participant tracker ---------- */
+  .tracker-tabs{display:flex; gap:0; margin-bottom:10px; border:1px solid var(--border); width:fit-content;}
+  .tt-btn{
+    padding:5px 14px; border:none; border-right:1px solid var(--border); background:var(--card);
+    font-size:11.3px; font-weight:700; cursor:pointer; color:var(--text-secondary);
+  }
+  .tt-btn:last-child{border-right:none;}
+  .tt-btn.active{background:var(--text-primary); color:#fff;}
+  .tracker-scroll{max-height:480px; overflow:auto; border:1px solid var(--border);}
+  table.tracker{font-size:11px;}
+  table.tracker th{position:sticky; top:0; background:#efefec; z-index:2; padding:6px 7px;}
+  table.tracker td{padding:3px 7px; border-bottom:1px solid var(--grid);}
+  table.tracker td.idcell{font-weight:700; white-space:nowrap;}
+  table.tracker th.wk, table.tracker td.wk{text-align:center; padding:3px 2px; width:24px;}
+  .vdot{width:10px; height:10px; display:inline-block; cursor:default;}
+  .status-chip{font-size:9.7px; font-weight:700; padding:1px 6px; white-space:nowrap; text-transform:uppercase; letter-spacing:.2px;}
+  .status-chip.active{background:var(--good-bg); color:#0a5c0a;}
+  .status-chip.exited{background:var(--neutral-bg); color:var(--text-secondary);}
+  .tracker-legend{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:10px; font-size:10.5px; color:var(--text-secondary);}
+  .tracker-legend .li{display:flex; align-items:center; gap:5px;}
+  .tracker-empty{padding:24px; text-align:center; color:var(--muted); font-size:12px;}
+
+  .attn-empty{padding:16px; text-align:center; color:var(--muted); font-size:11.5px; background:#fbfbfa;}
+  footer.foot{margin-top:24px; padding-top:12px; border-top:1px solid var(--border); color:var(--muted); font-size:10.5px;}
+
+  /* ---------- live build additions ---------- */
+  .live-banner{background:#fff2d6; border:1px solid #e2c98a; color:#7a5200; padding:7px 12px; font-size:11.5px; margin:10px 0;}
+  .demo-banner{background:#2a2a28; color:#f2e6c4; text-align:center; font-size:11.5px; font-weight:700; padding:6px 12px; letter-spacing:.4px; text-transform:uppercase;}
+  .hdr-actions{display:flex; align-items:center; gap:10px; font-size:11px; color:var(--muted);}
+  button.ghost{background:var(--card); color:var(--text-primary); border:1px solid var(--border); padding:5px 11px; font:inherit; font-size:11.3px; font-weight:700; cursor:pointer;}
+  button.ghost:hover{background:#efefec;}
+  button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue); outline-offset:2px;}
+  .status-dot{width:8px;height:8px;display:inline-block;background:var(--good);margin-right:5px;}
+  .status-dot.warn{background:var(--warning);} .status-dot.bad{background:var(--critical);}
+  .setup{max-width:760px; margin:40px auto; background:var(--card); border:1px solid var(--border); padding:26px 30px;}
+  .setup h2{font-size:15px; margin:0 0 8px; text-transform:none; letter-spacing:0;}
+  .setup pre{background:#f2f2ef; border:1px solid var(--border); padding:12px; overflow:auto; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px;}
+  .tracker-controls{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;}
+  .tracker-controls input,.tracker-controls select{border:1px solid var(--border); padding:4px 8px; font:inherit; font-size:11.3px; background:var(--card);}
+  .status-chip.screen_fail{background:var(--critical-bg); color:#9c2626;}
+  .status-chip.in_screening{background:var(--neutral-bg); color:var(--text-secondary);}
+  .status-chip.paused{background:var(--warning-bg); color:#7a5200;}
+  table.tracker td.wk .vdot{border:1px solid rgba(0,0,0,.06);}
+  table.tracker th.wk.lead{color:var(--navy); font-weight:700; background:#eef3fa;}
+  table.tracker th.wk.lead + th.wk:not(.lead){border-left:2px solid var(--border);}
+  table.tracker td.wk.lead-end{border-right:2px solid var(--border);}
+  .im-days{display:flex; gap:2px; margin-top:8px;}
+  .im-days .seg{height:9px;}
+  .im-days .lab{font-size:9px; color:var(--muted); text-align:center;}
+  .attn-table td.late{color:var(--critical); font-weight:700;}
+  .foot{border-top:1px solid var(--border); margin-top:20px; padding-top:12px; color:var(--muted); font-size:10.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;}
+  @media print{ .site-tabs,.tracker-tabs,button{display:none;} body{background:#fff;} .card{break-inside:avoid;} }
+
+
+  /* =================================================================
+     VISUAL REFRESH — overrides the base sheet above.
+     Softer surface palette, navy table headers, zebra striping and
+     a typographic scale that holds up on a projector and in print.
+     ================================================================= */
+  :root{
+    --page:#eef2f6; --card:#ffffff; --card-2:#f8fafc;
+    --ink:#16283d; --text-primary:#1d3454; --text-secondary:#4a5c72; --muted:#7b8b9e;
+    --navy:#1d3454; --grid:#e4eaf1; --border:#d3dce6;
+    --blue:#2563a8; --aqua:#12876a; --violet:#4b3ba8; --orange:#d9622e;
+    --good:#0f8a4d; --warning:#c98a10; --critical:#c8382f;
+    --good-bg:#e7f5ec; --warning-bg:#fdf3dc; --critical-bg:#fbe9e7; --neutral-bg:#eef2f7;
+    --shadow:0 1px 2px rgba(22,40,61,.05), 0 4px 14px rgba(22,40,61,.05);
+    --radius:8px;
+  }
+  body{
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;
+    font-size:13px; color:var(--text-primary); background:var(--page);
+    -webkit-font-smoothing:antialiased; letter-spacing:-.005em;
+  }
+  .wrap{max-width:1560px; padding:0 26px 60px;}
+
+  /* ---- header ---- */
+  header.top{border-bottom:1px solid var(--border); padding:22px 0 16px; margin-bottom:0;}
+  .eyebrow{font-size:10px; letter-spacing:1.5px; color:var(--muted);}
+  h1{font-size:23px; letter-spacing:-.4px; color:var(--navy); margin:3px 0 4px;}
+  .subtitle{font-size:12.5px; color:var(--text-secondary);}
+  .meta{font-size:11.5px;}
+  .rag-strip{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:7px 12px; box-shadow:var(--shadow);
+  }
+  .rag-strip .rs-dot{border-radius:50%;}
+  button.ghost{border-radius:6px; box-shadow:var(--shadow); transition:background .12s ease;}
+
+  /* ---- site tabs ---- */
+  .site-tabs{
+    margin:18px 0 18px; border-bottom:1px solid var(--border); gap:3px;
+  }
+  .site-tab{
+    background:transparent; border:none; border-bottom:2px solid transparent;
+    border-radius:6px 6px 0 0; color:var(--text-secondary); font-size:12.5px;
+    padding:9px 16px; margin-bottom:-1px; transition:color .12s ease, background .12s ease;
+  }
+  .site-tab:hover{background:rgba(37,99,168,.06); color:var(--navy);}
+  .site-tab.active{
+    background:transparent; color:var(--navy); border-bottom-color:var(--blue);
+  }
+  .site-tab .n{opacity:.55;}
+
+  /* ---- cards ---- */
+  .card{
+    border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid var(--border);
+    padding:18px 20px; margin-bottom:18px;
+  }
+  .card h2{font-size:13px; letter-spacing:.7px; color:var(--navy);}
+  .card .cap{font-size:11.5px; line-height:1.55; margin-bottom:14px; max-width:1080px;}
+  .section-head{border-bottom:1px solid var(--grid); padding-bottom:9px; margin-bottom:12px;}
+
+  /* ---- arm bands ---- */
+  .arm-row{
+    border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid var(--border);
+    border-left:4px solid var(--blue); margin-bottom:12px; overflow:hidden;
+  }
+  .arm-label{width:200px; padding:14px 18px;}
+  .arm-label .name{font-size:12.5px; color:var(--navy); letter-spacing:.4px;}
+  .tile{padding:13px 18px; min-width:104px;}
+  .tile .v{font-size:22px; letter-spacing:-.6px; color:var(--navy);}
+  .tile .l{font-size:9.6px; letter-spacing:.5px;}
+  .arm-target{padding:13px 18px; background:var(--card-2);}
+  .arm-target .t-big{font-size:22px; letter-spacing:-.6px; color:var(--navy);}
+  .meter{border-radius:99px; height:7px;}
+  .meter > span{border-radius:99px;}
+  .mini-row{gap:12px; margin-bottom:20px;}
+  .mini-card{
+    border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid var(--border);
+    padding:14px 18px;
+  }
+  .mini-card .v{font-size:20px; letter-spacing:-.5px; color:var(--navy);}
+  .mini-card .l{font-size:9.6px; letter-spacing:.5px;}
+
+  /* ---- tables ---- */
+  table{font-size:12.3px;}
+  th{
+    background:var(--card-2); color:var(--navy); border-bottom:1px solid var(--border);
+    font-size:10px; letter-spacing:.6px; padding:10px 12px; vertical-align:bottom;
+  }
+  td{padding:9px 12px; border-bottom:1px solid var(--grid); color:var(--text-secondary);}
+  tbody tr:nth-child(even) td{background:rgba(29,52,84,.018);}
+  tbody tr:hover td{background:rgba(37,99,168,.055);}
+  .table-scroll{border-radius:6px; border:1px solid var(--border); overflow:auto;}
+  .table-scroll table{border-collapse:separate; border-spacing:0;}
+  .table-scroll thead th{position:sticky; top:0; z-index:3;}
+  .site-link{color:var(--blue); font-size:12.3px;}
+  .idcell{color:var(--navy); font-weight:600; font-variant-numeric:tabular-nums;}
+  .nowrap{white-space:nowrap;}
+  .total-row td{
+    background:var(--card-2) !important; font-weight:700; color:var(--navy);
+    border-top:1px solid var(--border);
+  }
+  td.flagged{color:var(--critical); font-weight:700;}
+  .evcell{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; white-space:nowrap;}
+
+  /* ---- sortable headers ---- */
+  th.sortable{cursor:pointer; user-select:none; white-space:nowrap;}
+  th.sortable:hover{background:#eef3f9;}
+  th.sortable.sorted{color:var(--blue);}
+  .sort-arrow{font-size:8px; margin-left:3px; opacity:.85;}
+  .sort-idle{opacity:.3;}
+
+  /* ---- safety: summary + event chips ---- */
+  .summary-table th:not(:first-child), .summary-table td:not(:first-child){text-align:right;}
+  .summary-table td:first-child{color:var(--navy); font-weight:600;}
+  .ev-chip{
+    display:inline-block; font-size:9.6px; font-weight:700; letter-spacing:.6px;
+    padding:2px 7px; border-radius:4px; border:1px solid transparent;
+  }
+  .ev-chip.ev-ae{background:var(--warning-bg); color:#8a5f08; border-color:#eccf8e;}
+  .ev-chip.ev-sae{background:var(--critical-bg); color:#9c2a23; border-color:#eaadA7;}
+  .ev-chip.ev-cae{background:#e7effa; color:#1c4f8a; border-color:#b7cdea;}
+
+  /* ---- follow-up bars ---- */
+  .fu-row{grid-template-columns:52px 1fr 76px;}
+  .fu-track{border-radius:4px; border:none; background:var(--grid); height:17px;}
+  .fu-subtitle{font-size:10.5px; letter-spacing:.7px; color:var(--navy);}
+  .fu-legend .sw, .im-breakdown .sw{border-radius:3px;}
+  .bar-track, .bar-fill{border-radius:4px;}
+
+  /* ---- intensive monitoring ---- */
+  .im-card{border-radius:var(--radius); background:var(--card-2); padding:14px 16px;}
+  .im-card h4{color:var(--navy); letter-spacing:.5px;}
+  .im-big{font-size:19px; letter-spacing:-.4px; color:var(--navy);}
+  .im-meter{border-radius:99px;} .im-meter > span{border-radius:99px;}
+  .im-days .seg{border-radius:3px;}
+
+  /* ---- heatmap ---- */
+  .heat-table td.hcell{border-radius:4px; font-size:11px; padding:9px 5px;}
+  .heat-table td.sitecell{color:var(--navy);}
+  .heat-table th{background:transparent; border-bottom:none;}
+
+  /* ---- tracker ---- */
+  .tracker-tabs{border-radius:6px; overflow:hidden; box-shadow:var(--shadow);}
+  .tt-btn{font-size:11.5px; padding:7px 16px; transition:background .12s ease;}
+  .tt-btn:hover:not(.active){background:var(--card-2);}
+  .tt-btn.active{background:var(--navy);}
+  .tracker-scroll{border-radius:6px;}
+  table.tracker th{background:var(--card-2);}
+  .vdot{border-radius:3px; width:11px; height:11px;}
+  .status-chip{border-radius:4px; font-size:9.6px; letter-spacing:.5px;}
+  .tracker-controls input, .tracker-controls select{border-radius:6px; padding:6px 10px;}
+
+  /* ---- misc ---- */
+  .attn-empty{border-radius:6px; background:var(--card-2); border:1px dashed var(--border); padding:20px;}
+  .live-banner{border-radius:6px; padding:10px 14px;}
+  .rag{border-radius:4px; letter-spacing:.5px;}
+  .rag .dot{border-radius:50%;}
+  .setup{border-radius:var(--radius); box-shadow:var(--shadow);}
+  .foot{font-size:11px;}
+
+
+  /* =================================================================
+     VISUAL REFRESH
+     Softer surfaces, a navy accent, Inter for text and IBM Plex Mono
+     for anything numeric. Structure is unchanged; this is styling only.
+     ================================================================= */
+  :root{
+    --page:#f1f4f8; --card:#ffffff; --card-alt:#f8fafc;
+    --navy:#1e3a5f; --navy-soft:#2c5282;
+    --text-primary:#152435; --text-secondary:#4a5c70; --muted:#7b8ca0;
+    --grid:#e4eaf1; --border:#d3dce7;
+    --blue:#2a6fd6; --violet:#5b4bc4;
+    --good:#0f9d58; --warning:#e0a020; --critical:#d34a41;
+    --good-bg:#e8f6ed; --warning-bg:#fdf3dd; --critical-bg:#fcebe9; --neutral-bg:#eef2f7;
+    --radius:6px;
+  }
+  body{
+    background:var(--page); color:var(--text-primary);
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:13px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1560px; padding:0 26px 60px;}
+
+  /* ---- header ---- */
+  header.top{border-bottom:none; padding:22px 0 16px; margin-bottom:0;}
+  .eyebrow{color:var(--navy-soft); letter-spacing:1.4px; font-size:10.5px;}
+  h1{font-size:23px; letter-spacing:-.4px; color:var(--navy); font-weight:700;}
+  .subtitle{font-size:12.5px; color:var(--text-secondary);}
+  .meta{font-size:11.5px;}
+  .rag-strip{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:7px 12px;}
+  .rag-strip .rs-dot{border-radius:2px;}
+  button.ghost{border-radius:var(--radius); transition:background .12s,border-color .12s;}
+  button.ghost:hover{background:var(--neutral-bg); border-color:var(--navy-soft);}
+
+  /* ---- site tabs ---- */
+  .site-tabs{border-bottom:2px solid var(--border); gap:3px; margin:18px 0 20px;}
+  .site-tab{
+    background:transparent; border:none; border-bottom:2px solid transparent;
+    border-right:none; padding:9px 16px; border-radius:var(--radius) var(--radius) 0 0;
+    font-size:12.5px; margin-bottom:-2px; transition:color .12s,border-color .12s,background .12s;
+  }
+  .site-tab:hover{background:var(--card); color:var(--navy);}
+  .site-tab.active{background:transparent; color:var(--navy); border-bottom-color:var(--navy);}
+  .site-tab .n{opacity:.55;}
+
+  /* ---- cards ---- */
+  .card{
+    border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px;
+    margin-bottom:18px; box-shadow:0 1px 2px rgba(21,36,53,.04);
+  }
+  .card h2{font-size:13px; letter-spacing:.6px; color:var(--navy);}
+  .card .cap{font-size:11.5px; line-height:1.55; margin-bottom:14px;}
+  .section-head{border-bottom:1px solid var(--border); padding-bottom:9px; margin-bottom:12px;}
+
+  /* ---- arm bands ---- */
+  .arm-row{border-radius:var(--radius); border-left-width:4px; box-shadow:0 1px 2px rgba(21,36,53,.04); margin-bottom:12px;}
+  .arm-label .name{color:var(--navy); font-size:12.5px;}
+  .tile .v{font-size:21px; letter-spacing:-.5px; font-family:'IBM Plex Mono',monospace;}
+  .tile .l{font-size:9.8px;}
+  .arm-target .t-big{font-size:21px; font-family:'IBM Plex Mono',monospace;}
+  .meter{border-radius:3px; height:7px;}
+  .meter > span{border-radius:3px;}
+  .mini-card{border-radius:var(--radius); box-shadow:0 1px 2px rgba(21,36,53,.04);}
+  .mini-card .v{font-size:19px; font-family:'IBM Plex Mono',monospace; color:var(--navy);}
+
+  /* ---- tables ---- */
+  table{font-size:12px;}
+  th{
+    background:var(--card-alt); color:var(--navy); font-size:10px; letter-spacing:.5px;
+    border-bottom:1px solid var(--border); padding:9px 11px; font-weight:700;
+  }
+  td{padding:9px 11px; border-bottom:1px solid var(--grid);}
+  tbody tr:nth-child(even){background:#fafbfd;}
+  tbody tr:hover{background:#eef3fa;}
+  .num{font-family:'IBM Plex Mono',monospace;}
+  .total-row{font-weight:700; background:var(--neutral-bg) !important;}
+  .total-row td{border-top:2px solid var(--border);}
+  .nowrap{white-space:nowrap;}
+  .table-scroll{border-radius:var(--radius); border:1px solid var(--border); overflow:auto;}
+  .table-scroll table{border-collapse:collapse;}
+  .table-scroll thead th{position:sticky; top:0; z-index:2;}
+  .site-link{color:var(--blue); font-size:12px;}
+
+  /* ---- sortable headers ---- */
+  th.sortable{cursor:pointer; user-select:none; white-space:nowrap;}
+  th.sortable:hover{background:#eef3fa;}
+  th.sortable.sorted{color:var(--navy); background:#e9eff8;}
+  .sort-arrow{font-size:8px; margin-left:3px; color:var(--navy-soft);}
+  .sort-idle{color:var(--muted); opacity:.5;}
+
+  /* ---- event type chips ---- */
+  .ev-chip{
+    display:inline-block; font-size:10px; font-weight:700; letter-spacing:.5px;
+    padding:2px 7px; border-radius:3px;
+  }
+  .ev-ae{background:var(--neutral-bg); color:var(--navy-soft);}
+  .ev-sae{background:var(--critical-bg); color:#a3302a;}
+  .ev-cae{background:#e8eeff; color:#3b3a9c;}
+  .num.flagged{color:var(--critical); font-weight:700;}
+  .evcell{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--text-secondary); white-space:nowrap;}
+  .detail-table td{vertical-align:top;}
+
+  /* ---- bars, meters, intensive ---- */
+  .fu-track{border-radius:3px; height:17px; border-color:var(--grid);}
+  .fu-track .fu-seg:first-child{border-radius:3px 0 0 3px;}
+  .fu-track .fu-seg:last-child{border-radius:0 3px 3px 0;}
+  .fu-subtitle{color:var(--navy); font-size:11px;}
+  .bar-track{border-radius:3px;}
+  .bar-fill{border-radius:3px;}
+  .im-card{border-radius:var(--radius); background:var(--card-alt);}
+  .im-card h4{color:var(--navy);}
+  .im-big{font-size:19px; color:var(--navy);}
+  .im-meter{border-radius:3px;}
+  .im-meter > span{border-radius:3px;}
+  .im-days .seg{border-radius:2px;}
+
+  /* ---- heatmap ---- */
+  .heat-table td.hcell{border-radius:3px; font-family:'IBM Plex Mono',monospace;}
+  .heat-table tbody tr:nth-child(even), .heat-table tbody tr:hover{background:transparent;}
+  .hcell.g{background:var(--good-bg); color:#0a6b3c;}
+  .hcell.a{background:var(--warning-bg); color:#8a6410;}
+  .hcell.r{background:var(--critical-bg); color:#a3302a;}
+
+  /* ---- tracker ---- */
+  .tracker-tabs{border-radius:var(--radius); overflow:hidden; border-color:var(--border);}
+  .tt-btn{font-size:11.5px; padding:6px 15px; transition:background .12s;}
+  .tt-btn:hover:not(.active){background:var(--neutral-bg);}
+  .tt-btn.active{background:var(--navy);}
+  .tracker-scroll{border-radius:var(--radius); border-color:var(--border);}
+  table.tracker th{background:var(--card-alt);}
+  .vdot{border-radius:2px;}
+  .status-chip{border-radius:3px; font-size:9.8px;}
+  .tracker-controls input,.tracker-controls select{border-radius:var(--radius);}
+
+  /* ---- misc ---- */
+  .rag{border-radius:3px;}
+  .rag .dot{border-radius:2px;}
+  .live-banner{border-radius:var(--radius);}
+  .attn-empty{border-radius:var(--radius); background:var(--card-alt); border:1px dashed var(--border);}
+  .setup{border-radius:var(--radius); box-shadow:0 2px 8px rgba(21,36,53,.07);}
+  .foot{font-size:11px;}
+  ::selection{background:#cfe0f7;}
+
+</style>
+</head>
+<body>
+
+<div id="demoBanner"></div>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">SENTINEL-01 &middot; UCT Lung Institute AIU &middot; <span id="siteName">Oudtshoorn</span> site</div>
+      <h1><span id="siteTitle">Oudtshoorn</span> &mdash; Recruitment &amp; Visit Tracking</h1>
+      <div class="subtitle">Live from REDCap &middot; this site only &middot; screening, enrolment, scheduled follow-up and intensive monitoring</div>
+      <div class="meta" id="status">Loading&hellip;</div>
+    </div>
+    <div class="hdr-actions">
+      <div class="rag-strip">
+        <span class="rs-title">RAG</span>
+        <span class="rs-item"><span class="rs-dot" style="background:var(--good)"></span>Green &mdash; at/above target</span>
+        <span class="rs-item"><span class="rs-dot" style="background:var(--warning)"></span>Amber &mdash; below target</span>
+        <span class="rs-item"><span class="rs-dot" style="background:var(--critical)"></span>Red &mdash; well below target</span>
+        <span class="rs-item"><span class="rs-dot" style="background:var(--muted)"></span>Grey &mdash; n/a or not yet due</span>
+      </div>
+      <button class="ghost" id="refresh">Refresh</button>
+    </div>
+  </header>
+
+  <div id="warnBanner"></div>
+
+  <div id="app">
+    <div class="site-tabs" id="siteTabs"></div>
+    <div id="topPanel"></div>
+    <div id="bySite"></div>
+    <div class="card" id="attention"></div>
+    <div class="card" id="followUp"></div>
+    <div class="card" id="whyLeave"></div>
+    <div class="card" id="safety"></div>
+    <div class="card" id="intensive"></div>
+    <div class="card" id="ecrf"></div>
+    <div class="card" id="tracker"></div>
+    <footer class="foot" id="foot"></footer>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   SENTINEL-01 — Recruitment & Visit Tracking — OUDTSHOORN SITE
+   Single-site build of the all-sites dashboard. The Netlify function filters
+   the data to one site before it leaves the server; this page is locked to
+   that site and never shows the site tabs or the by-site table.
+   Live build. Layout follows the agreed mock-up; all figures come from the
+   REDCap API via /api/data. Every view is computed client-side from the
+   participant array, so the site tabs re-scope everything without a refetch.
+   ===================================================================== */
+
+const EL = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pct = (n, d) => (d > 0 ? Math.round((n / d) * 100) : 0);
+const DAY_MS = 86400000;
+
+const VSTATUS = {
+  done: { colour: '#0ca30c', label: 'Attended' },
+  due: { colour: '#2a78d6', label: 'In window' },
+  overdue: { colour: '#d03b3b', label: 'Overdue' },
+  missed: { colour: '#4a3aa7', label: 'Not conducted (reason recorded)' },
+  exited: { colour: '#c3c2b7', label: 'After exit' },
+  upcoming: { colour: '#e6e5e0', label: 'Not yet due' },
+};
+
+/* Fallback only — the site name normally comes from the server (config.siteScope). */
+const SITE_SCOPE = 'Oudtshoorn';
+
+let DATA = null;
+let currentSite = SITE_SCOPE;
+let trackerArm = 'sentinel';
+let trackerQuery = '';
+let trackerStatus = 'all';
+
+/* ---------------------------------------------------------------- RAG */
+function ragEnrolment(p) {
+  const t = (DATA.config && DATA.config.rag && DATA.config.rag.enrolment) || { green: 75, amber: 50 };
+  return p >= t.green ? 'green' : p >= t.amber ? 'amber' : 'red';
+}
+function ragCompletion(p) {
+  const t = (DATA.config && DATA.config.rag && DATA.config.rag.completion) || { green: 90, amber: 80 };
+  return p >= t.green ? 'green' : p >= t.amber ? 'amber' : 'red';
+}
+function ragBadge(status, text) {
+  return `<span class="rag ${status}"><span class="dot"></span>${esc(text)}</span>`;
+}
+function ragColour(r) {
+  return r === 'green' ? 'var(--good)' : r === 'amber' ? 'var(--warning)' : 'var(--critical)';
+}
+
+/* ------------------------------------------------------------- scoping */
+function siteList() {
+  const names = new Set();
+  DATA.participants.forEach((p) => { if (p.site) names.add(p.site); });
+  const targets = (DATA.config && DATA.config.targets && DATA.config.targets.bySite) || {};
+  Object.keys(targets).forEach((n) => names.add(n));
+  return [...names].sort();
+}
+function inScope(p) {
+  return currentSite === 'all' || p.site === currentSite;
+}
+function scoped() {
+  return DATA.participants.filter(inScope);
+}
+function sentinels() {
+  return scoped().filter((p) => p.arm === 1);
+}
+function households() {
+  return scoped().filter((p) => p.arm === 2);
+}
+function targetFor(site) {
+  const t = (DATA.config && DATA.config.targets) || {};
+  if (site === 'all') {
+    return Object.values(t.bySite || {}).reduce((a, b) => a + b, 0) || t.totalSentinels || 0;
+  }
+  return (t.bySite || {})[site] || t.perSite || 0;
+}
+
+/* ---------------------------------------------------------------- load */
+async function load(force) {
+  try {
+    const res = await fetch('/api/data' + (force ? '?refresh=1' : ''), { headers: { accept: 'application/json' } });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || 'Request failed with status ' + res.status);
+    DATA = body;
+    restoreApp();
+    applyScope();
+    render();
+  } catch (err) {
+    renderSetup(err.message);
+  }
+}
+
+/* -------------------------------------------------------------- render */
+function applyScope() {
+  const site = (DATA.config && DATA.config.siteScope) || SITE_SCOPE;
+  currentSite = site;
+  // Belt and braces: the server has already filtered, but never render another site's rows.
+  DATA.participants = (DATA.participants || []).filter((p) => p.site === site);
+  EL('siteName').textContent = site;
+  EL('siteTitle').textContent = site;
+  document.title = `SENTINEL-01 ${site} — Recruitment & Visit Tracking`;
+}
+
+function render() {
+  const overdueCount = scoped().reduce(
+    (a, p) => a + p.followUps.filter((f) => f.state === 'overdue').length, 0
+  );
+  const dueCount = scoped().reduce(
+    (a, p) => a + p.followUps.filter((f) => f.state === 'due').length, 0
+  );
+
+  EL('status').innerHTML =
+    `<span class="status-dot ${overdueCount ? 'bad' : dueCount ? 'warn' : ''}"></span>` +
+    (DATA.stale ? 'Last good data · ' : '') +
+    'As of ' + esc(DATA.asOf) +
+    (DATA.cached ? ' · cached ' + DATA.cacheAgeSeconds + 's' : '');
+
+  EL('demoBanner').innerHTML = DATA.demo
+    ? '<div class="demo-banner">Sample data — not connected to REDCap</div>' : '';
+  EL('warnBanner').innerHTML = DATA.warning
+    ? `<div class="live-banner">REDCap did not respond on the last refresh; showing data from ${DATA.cacheAgeSeconds}s ago. ${esc(DATA.warning)}</div>` : '';
+
+  renderTabs();
+  renderTopPanel();
+  renderBySite();
+  renderAttention();
+  renderFollowUp();
+  renderWhyLeave();
+  renderSafety();
+  renderIntensive();
+  renderEcrf();
+  renderTracker();
+
+  EL('foot').innerHTML =
+    `<span>Generated ${esc(DATA.generatedAt)} · ${esc(currentSite)} only${DATA.recordRows ? ' · ' + DATA.recordRows + ' REDCap rows read across the project' : ''}</span>` +
+    (DATA.config && DATA.config.unplacedRecords
+      ? `<span>${DATA.config.unplacedRecords} record${DATA.config.unplacedRecords > 1 ? 's have' : ' has'} no site recorded and no data access group, so could not be counted here. Check them on the all-sites dashboard.</span>`
+      : '') +
+    '<span>Follow-up windows from the REDCap event schedule · monitoring blocks anchored on each recorded D1</span>';
+}
+
+/* ---------------------------------------------------------------- tabs */
+function renderTabs() {
+  const n = DATA.participants.filter((p) => p.arm === 1 && p.enrolled).length;
+  EL('siteTabs').innerHTML =
+    `<span class="site-tab active" title="This dashboard is restricted to one site">${esc(currentSite)} <span class="n">${n}</span></span>`;
+}
+// Site is fixed on this dashboard; kept so any leftover site links do nothing harmful.
+function setSite() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+/* ----------------------------------------------------------- top panel */
+function renderTopPanel() {
+  const s = sentinels();
+  const h = households();
+  const cfg = (DATA.config && DATA.config.targets) || {};
+
+  const screened = s.filter((p) => p.screened).length;
+  const inScreening = s.filter((p) => p.status === 'in_screening').length;
+  const fail = s.filter((p) => p.screenFail).length;
+  const sEnrolled = s.filter((p) => p.enrolled).length;
+  const sActive = s.filter((p) => p.status === 'active' || p.status === 'paused').length;
+  const sExited = s.filter((p) => p.status === 'exited').length;
+
+  const hEnrolled = h.filter((p) => p.enrolled).length;
+  const hActive = h.filter((p) => p.status === 'active' || p.status === 'paused').length;
+  const hExited = h.filter((p) => p.status === 'exited').length;
+
+  const target = targetFor(currentSite);
+  const pctTarget = pct(sEnrolled, target);
+  const rag = ragEnrolment(pctTarget);
+
+  const start = cfg.studyStart ? new Date(cfg.studyStart) : null;
+  const deadline = cfg.deadline ? new Date(cfg.deadline) : null;
+  const today = new Date(DATA.asOf);
+  const daysLeft = deadline ? Math.max(0, Math.round((deadline - today) / DAY_MS)) : null;
+  const elapsed = start ? Math.max(1, Math.round((today - start) / DAY_MS)) : null;
+  const remaining = Math.max(0, target - sEnrolled);
+  const paceNeeded = daysLeft > 0 ? (remaining / (daysLeft / 7)).toFixed(1) : '0.0';
+  const paceToDate = elapsed ? (sEnrolled / (elapsed / 7)).toFixed(1) : '—';
+
+  const ae = scoped().reduce((a, p) => a + ((p.adverse && p.adverse.ae) || 0), 0);
+  const sae = scoped().reduce((a, p) => a + ((p.adverse && p.adverse.sae) || 0), 0);
+  const cae = scoped().reduce((a, p) => a + ((p.adverse && p.adverse.cae) || 0), 0);
+  const hhRatio = sEnrolled > 0 ? (hEnrolled / sEnrolled).toFixed(2) : '0.00';
+
+  const deadlineLabel = deadline
+    ? deadline.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+    : 'the target date';
+
+  // overall eCRF completion across enrolled participants
+  let cDone = 0; let cTotal = 0;
+  scoped().filter((p) => p.enrolled).forEach((p) => {
+    if (p.enrolmentCompleteness) { cDone += p.enrolmentCompleteness.done; cTotal += p.enrolmentCompleteness.total; }
+    p.followUps.forEach((f) => {
+      if (f.completeness && (f.state === 'done' || f.state === 'missed' || f.state === 'overdue')) {
+        cDone += f.completeness.done; cTotal += f.completeness.total;
+      }
+    });
+  });
+  const ecrfPct = cTotal ? pct(cDone, cTotal) : null;
+
+  EL('topPanel').innerHTML = `
+    <div class="arm-row">
+      <div class="arm-label">
+        <div class="name">Sentinel — Arm 1</div>
+        ${ragBadge(rag, rag === 'green' ? 'On track' : rag === 'amber' ? 'Behind' : 'Way behind')}
+      </div>
+      <div class="arm-tiles">
+        <div class="tile"><div class="v">${screened}</div><div class="l">Screened</div></div>
+        <div class="tile"><div class="v">${inScreening}</div><div class="l">In screening</div></div>
+        <div class="tile"><div class="v">${fail}</div><div class="l">Screen fail</div><div class="sub">${pct(fail, screened)}% of screened</div></div>
+        <div class="tile"><div class="v">${sEnrolled}</div><div class="l">Enrolled</div></div>
+        <div class="tile"><div class="v">${sActive}</div><div class="l">Active</div></div>
+        <div class="tile"><div class="v">${sExited}</div><div class="l">Discontinued</div></div>
+      </div>
+      <div class="arm-target">
+        <div class="t-label">Target: ${target} sentinels by ${esc(deadlineLabel)}</div>
+        <div class="t-row"><span class="t-big">${pctTarget}%</span><span class="muted-cell">${sEnrolled} of ${target}</span></div>
+        <div class="meter"><span style="width:${Math.min(100, pctTarget)}%; background:${ragColour(rag)}"></span></div>
+        <div class="t-foot">${daysLeft !== null ? daysLeft + 'd left · need ~' + paceNeeded + '/wk (averaging ~' + paceToDate + '/wk to date)' : 'No deadline configured'}</div>
+      </div>
+    </div>
+
+    <div class="arm-row household">
+      <div class="arm-label">
+        <div class="name">Household — Arm 2</div>
+        <span class="rag neutral"><span class="dot"></span>No target (descriptive)</span>
+      </div>
+      <div class="arm-tiles">
+        <div class="tile"><div class="v">${hEnrolled}</div><div class="l">Enrolled</div></div>
+        <div class="tile"><div class="v">${hActive}</div><div class="l">Active</div></div>
+        <div class="tile"><div class="v">${hExited}</div><div class="l">Discontinued</div></div>
+      </div>
+      <div class="arm-target">
+        <div class="t-label">Household contacts per enrolled sentinel</div>
+        <div class="t-row"><span class="t-big">${hhRatio}</span><span class="muted-cell">${hEnrolled} of ${sEnrolled}</span></div>
+        <div class="meter"><span style="width:${Math.min(100, hhRatio * 100)}%; background:var(--violet)"></span></div>
+      </div>
+    </div>
+
+    <div class="mini-row">
+      <div class="mini-card"><div class="v">${ae}</div><div class="l">Adverse events</div><div class="sub">${sae} SAE · ${cae} CAE, counted separately</div></div>
+      <div class="mini-card"><div class="v">${ecrfPct === null ? '—' : ecrfPct + '%'}</div><div class="l">eCRF completion</div><div class="sub">Enrolled participants only</div></div>
+      <div class="mini-card"><div class="v">${scoped().filter((p) => p.followUps.some((f) => f.state === 'overdue')).length}</div><div class="l">Participants with overdue visits</div><div class="sub">Across both arms</div></div>
+    </div>`;
+}
+
+/* ------------------------------------------------------------- by site */
+function renderBySite() {
+  const wrap = EL('bySite');
+  if (currentSite !== 'all') { wrap.innerHTML = ''; return; }
+
+  const sites = siteList();
+  const q = DATA.summary.siteQuality || { fromEcrf: 0, fromDag: 0, unassigned: 0, mismatches: [] };
+  const cfg = (DATA.config && DATA.config.targets) || {};
+
+  const rowFor = (name) => {
+    const all = DATA.participants.filter((p) => p.site === name);
+    const s = all.filter((p) => p.arm === 1);
+    const h = all.filter((p) => p.arm === 2);
+    return {
+      name,
+      screened: s.filter((p) => p.screened).length,
+      inScreening: s.filter((p) => p.status === 'in_screening').length,
+      fail: s.filter((p) => p.screenFail).length,
+      enrolled: s.filter((p) => p.enrolled).length,
+      hh: h.filter((p) => p.enrolled).length,
+      active: s.filter((p) => p.status === 'active' || p.status === 'paused').length,
+      exited: s.filter((p) => p.status === 'exited').length,
+      target: targetFor(name),
+    };
+  };
+  const rows = sites.map(rowFor);
+  const tot = rows.reduce((a, r) => {
+    Object.keys(r).forEach((k) => { if (typeof r[k] === 'number') a[k] = (a[k] || 0) + r[k]; });
+    return a;
+  }, {});
+
+  const mismatchNote = q.mismatches.length
+    ? `<div class="live-banner">${q.mismatches.length} participant${q.mismatches.length > 1 ? 's have' : ' has'} an Enrolment eCRF site that disagrees with their data access group (${esc(q.mismatches.slice(0, 6).map((m) => m.id).join(', '))}${q.mismatches.length > 6 ? '…' : ''}). The eCRF value is shown.</div>`
+    : '';
+
+  wrap.innerHTML = `
+  <div class="card">
+    <div class="section-head"><h2>By site</h2></div>
+    <div class="cap">Sentinel arm drives the target; the household column is shown for context.
+      Site comes from the Enrolment eCRF where recorded (${q.fromEcrf}), otherwise from the participant's
+      REDCap data access group (${q.fromDag})${q.unassigned ? `, with ${q.unassigned} unattributable` : ''}.
+      Click a site to scope the whole dashboard to it.</div>
+    ${mismatchNote}
+    <div class="table-scroll"><table>
+      <thead><tr>
+        <th>Site</th><th class="num">Screened</th><th class="num">In screening</th><th class="num">Fail</th>
+        <th class="num">Enrolled</th><th class="num">HH</th><th class="num">Target</th>
+        <th class="num">% of target</th><th>RAG</th><th class="num">Active</th><th class="num">Exited</th>
+      </tr></thead>
+      <tbody>
+        ${rows.map((r) => {
+          const p = pct(r.enrolled, r.target);
+          const rag = ragEnrolment(p);
+          return `<tr>
+            <td><button class="site-link" onclick="setSite('${esc(r.name).replace(/'/g, "\\'")}')">${esc(r.name)}</button></td>
+            <td class="num">${r.screened}</td>
+            <td class="num">${r.inScreening}</td>
+            <td class="num">${r.fail}</td>
+            <td class="num">${r.enrolled}</td>
+            <td class="num muted-cell">${r.hh}</td>
+            <td class="num">${r.target || '—'}</td>
+            <td class="num">${r.target ? p + '%' : '—'}</td>
+            <td>${r.target ? ragBadge(rag, rag[0].toUpperCase() + rag.slice(1)) : '<span class="muted-cell">—</span>'}</td>
+            <td class="num">${r.active}</td>
+            <td class="num">${r.exited}</td>
+          </tr>`;
+        }).join('')}
+        <tr style="font-weight:700; background:#fbfbfa;">
+          <td>All sites</td>
+          <td class="num">${tot.screened || 0}</td>
+          <td class="num">${tot.inScreening || 0}</td>
+          <td class="num">${tot.fail || 0}</td>
+          <td class="num">${tot.enrolled || 0}</td>
+          <td class="num">${tot.hh || 0}</td>
+          <td class="num">${cfg.totalSentinels || tot.target || 0}</td>
+          <td class="num">${pct(tot.enrolled || 0, cfg.totalSentinels || tot.target || 0)}%</td>
+          <td>—</td>
+          <td class="num">${tot.active || 0}</td>
+          <td class="num">${tot.exited || 0}</td>
+        </tr>
+      </tbody>
+    </table></div>
+  </div>`;
+}
+
+/* --------------------------------------------------- visits needing action */
+function renderAttention() {
+  const rows = [];
+  scoped().forEach((p) => {
+    p.followUps.forEach((f) => {
+      if (f.state === 'overdue' || f.state === 'due') {
+        rows.push({ id: p.id, arm: p.armLabel, site: p.site, visit: f.label, windowEnd: f.windowEnd, daysOut: f.daysOut, state: f.state });
+      }
+    });
+  });
+  rows.sort((a, b) => (b.daysOut || 0) - (a.daysOut || 0) || String(a.windowEnd).localeCompare(String(b.windowEnd)));
+  const overdue = rows.filter((r) => r.state === 'overdue').length;
+
+  EL('attention').innerHTML = `
+    <div class="section-head"><h2>Visits needing attention</h2>
+      <span class="muted-cell">${overdue} overdue · ${rows.length - overdue} in window</span></div>
+    <div class="cap">Overdue means the visit window has closed with nothing captured. In-window visits are still actionable today.</div>
+    ${rows.length ? `<div class="table-scroll" style="max-height:300px; overflow:auto"><table class="attn-table">
+      <thead><tr><th>Participant</th><th>Arm</th>${currentSite === 'all' ? '<th>Site</th>' : ''}<th>Visit</th><th>Window closed</th><th class="num">Days past</th></tr></thead>
+      <tbody>${rows.slice(0, 250).map((r) => `<tr>
+        <td class="idcell">${esc(r.id)}</td>
+        <td>${esc(r.arm)}</td>
+        ${currentSite === 'all' ? `<td>${esc(r.site || '—')}</td>` : ''}
+        <td>${esc(r.visit)}</td>
+        <td>${esc(r.windowEnd)}</td>
+        <td class="num ${r.state === 'overdue' ? 'late' : ''}">${r.state === 'overdue' ? '+' + r.daysOut : 'in window'}</td>
+      </tr>`).join('')}</tbody></table></div>`
+      : '<div class="attn-empty">No visits are overdue or open at this scope.</div>'}`;
+}
+
+/* ------------------------------------------------- follow-up: expected vs actual */
+function followUpRows(list) {
+  const byLabel = new Map();
+  list.forEach((p) => {
+    p.followUps.forEach((f) => {
+      if (!byLabel.has(f.label)) {
+        byLabel.set(f.label, { label: f.label, done: 0, due: 0, overdue: 0, missed: 0, exited: 0, upcoming: 0 });
+      }
+      byLabel.get(f.label)[f.state] += 1;
+    });
+  });
+  return [...byLabel.values()].map((c) => ({
+    ...c,
+    total: c.done + c.due + c.overdue + c.missed + c.exited + c.upcoming,
+    dueToDate: c.done + c.due + c.overdue + c.missed,
+  }));
+}
+function fuBarHtml(rows) {
+  const max = Math.max(1, ...rows.map((r) => r.total));
+  return rows.map((r) => {
+    const segs = ['done', 'due', 'overdue', 'missed', 'exited', 'upcoming']
+      .filter((k) => r[k] > 0)
+      .map((k) => `<span class="fu-seg" style="width:${(r[k] / max) * 100}%; background:${VSTATUS[k].colour}" title="${VSTATUS[k].label}: ${r[k]}"></span>`)
+      .join('');
+    return `<div class="fu-row">
+      <div class="wk">${esc(r.label)}</div>
+      <div class="fu-track">${segs}</div>
+      <div class="fu-count">${r.done}/${r.dueToDate}</div>
+    </div>`;
+  }).join('');
+}
+function renderFollowUp() {
+  const sRows = followUpRows(sentinels());
+  const hRows = followUpRows(households());
+  const sum = (rows, k) => rows.reduce((a, r) => a + r[k], 0);
+  const sShown = sRows.filter((r) => r.dueToDate > 0);
+  const hShown = hRows.filter((r) => r.dueToDate > 0);
+
+  EL('followUp').innerHTML = `
+    <div class="section-head"><h2>Follow-up: expected vs attended</h2></div>
+    <div class="cap">Expected dates and windows come from the REDCap event schedule. Rows with nothing due yet are
+      collapsed out automatically, so this stays readable as the study matures.</div>
+    <div class="fu-subtitle">Sentinels — ${sum(sShown, 'done')} attended of ${sum(sShown, 'dueToDate')} due to date (${pct(sum(sShown, 'done'), sum(sShown, 'dueToDate'))}%)</div>
+    ${sShown.length ? fuBarHtml(sShown) : '<div class="attn-empty">Nothing due yet at this scope.</div>'}
+    <div class="fu-subtitle">Households — ${sum(hShown, 'done')} attended of ${sum(hShown, 'dueToDate')} due to date (${pct(sum(hShown, 'done'), sum(hShown, 'dueToDate'))}%)</div>
+    ${hShown.length ? fuBarHtml(hShown) : '<div class="attn-empty">Nothing due yet at this scope.</div>'}
+    <div class="fu-legend">
+      ${Object.values(VSTATUS).map((v) => `<span class="li"><span class="sw" style="background:${v.colour}"></span>${v.label}</span>`).join('')}
+    </div>`;
+}
+
+/* ------------------------------------------------------- why participants leave */
+function renderWhyLeave() {
+  const list = scoped();
+  const byCat = new Map();
+  list.filter((p) => p.screenFail).forEach((p) => {
+    const cat = p.screenFailCategory || 'Other';
+    const sub = p.screenFailReason || 'No reason recorded';
+    if (!byCat.has(cat)) byCat.set(cat, { total: 0, subs: new Map() });
+    const c = byCat.get(cat);
+    c.total += 1;
+    c.subs.set(sub, (c.subs.get(sub) || 0) + 1);
+  });
+  const catTotal = [...byCat.values()].reduce((a, c) => a + c.total, 0);
+
+  const discs = new Map();
+  list.filter((p) => p.exit).forEach((p) => {
+    discs.set(p.exit.type, (discs.get(p.exit.type) || 0) + 1);
+  });
+  const discTotal = [...discs.values()].reduce((a, b) => a + b, 0);
+
+  const maxSub = Math.max(1, ...[...byCat.values()].flatMap((c) => [...c.subs.values()]));
+
+  const catHtml = [...byCat.entries()].sort((a, b) => b[1].total - a[1].total).map(([cat, c]) => `
+    <div class="parent-label">${esc(cat)} — ${c.total}</div>
+    <div class="bar-row">
+      <div class="lbl"><span>All under this category</span><span class="n">${c.total}</span></div>
+      <div class="bar-track"><span class="bar-fill" style="width:${(c.total / Math.max(1, catTotal)) * 100}%; background:var(--orange)"></span></div>
+    </div>
+    ${[...c.subs.entries()].sort((a, b) => b[1] - a[1]).map(([sub, n]) => `
+      <div class="bar-row sub">
+        <div class="lbl"><span>${esc(sub)}</span><span class="n">${n}</span></div>
+        <div class="bar-track"><span class="bar-fill" style="width:${(n / maxSub) * 100}%; background:#f0a882"></span></div>
+      </div>`).join('')}
+  `).join('');
+
+  const discHtml = [...discs.entries()].sort((a, b) => b[1] - a[1]).map(([reason, n]) => `
+    <div class="bar-row">
+      <div class="lbl"><span>${esc(reason)}</span><span class="n">${n}</span></div>
+      <div class="bar-track"><span class="bar-fill" style="width:${(n / Math.max(1, discTotal)) * 100}%; background:var(--violet)"></span></div>
+    </div>`).join('');
+
+  // Records whose eligibility assessment is started but unfinished. These are NOT
+  // screen failures — before this was corrected they were being counted as such.
+  const pending = list.filter((p) => p.status === 'in_screening' && p.eligibilityStarted);
+
+  const failRows = list.filter((p) => p.screenFail).sort(
+    (a, b) => String(a.screeningDate).localeCompare(String(b.screeningDate))
+  );
+
+  const detail = failRows.length ? `
+    <div class="fu-subtitle" style="margin-top:18px">Screen failures — record detail</div>
+    <div class="table-scroll" style="max-height:320px; overflow:auto"><table>
+      <thead><tr>
+        <th>Record</th>${currentSite === 'all' ? '<th>Site</th>' : ''}<th>Arm</th><th>Screened</th>
+        <th>Category</th><th>Criterion / reason</th><th>Basis</th>
+      </tr></thead>
+      <tbody>${failRows.map((p) => `<tr>
+        <td class="idcell">${esc(p.id)}</td>
+        ${currentSite === 'all' ? `<td>${esc(p.site || '—')}</td>` : ''}
+        <td>${esc(p.armLabel)}</td>
+        <td>${esc(p.screeningDate || '—')}</td>
+        <td>${esc(p.screenFailCategory || '—')}</td>
+        <td>${esc(p.screenFailReason || '—')}</td>
+        <td class="muted-cell">${esc(p.screenFailBasis || '—')}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>` : '';
+
+  const pendingNote = pending.length ? `
+    <div class="fu-subtitle" style="margin-top:18px">Eligibility assessment started but not finished (${pending.length})</div>
+    <div class="cap" style="margin-bottom:8px">These are counted as <b>in screening</b>, not as screen failures. A part-completed
+      eligibility form produces a low inclusion score that looks like a failure, so a failure is only declared on an
+      explicit "No" to an inclusion question or "Yes" to an exclusion question.</div>
+    <div class="table-scroll" style="max-height:220px; overflow:auto"><table>
+      <thead><tr><th>Record</th>${currentSite === 'all' ? '<th>Site</th>' : ''}<th>Arm</th><th>Screened</th>
+        <th class="num">Inclusion answered</th><th class="num">Exclusion answered</th><th>Comments</th></tr></thead>
+      <tbody>${pending.map((p) => `<tr>
+        <td class="idcell">${esc(p.id)}</td>
+        ${currentSite === 'all' ? `<td>${esc(p.site || '—')}</td>` : ''}
+        <td>${esc(p.armLabel)}</td>
+        <td>${esc(p.screeningDate || '—')}</td>
+        <td class="num">${p.inclusionAnswered}/${p.inclusionTotal}</td>
+        <td class="num">${p.exclusionAnswered}/${p.exclusionTotal}</td>
+        <td class="muted-cell">${esc(p.eligibilityComments || '—')}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>` : '';
+
+  EL('whyLeave').innerHTML = `
+    <div class="section-head"><h2>Why participants leave</h2>
+      <span class="muted-cell">${catTotal} screen failure${catTotal === 1 ? '' : 's'} · ${discTotal} discontinuation${discTotal === 1 ? '' : 's'}</span></div>
+    <div class="cap">The project has no dedicated screen-failure field, so a failure is derived. It is only declared where
+      there is positive evidence: <b>not enrolled</b> on the Enrolment eCRF, an explicit failing answer on an
+      eligibility criterion, or consent declined. A part-completed eligibility form is never counted as a failure.</div>
+    <div class="leave-cols">
+      <div>
+        <div class="fu-subtitle">Screen failures (${catTotal})</div>
+        ${catHtml || '<div class="attn-empty">No screen failures recorded at this scope.</div>'}
+      </div>
+      <div>
+        <div class="fu-subtitle">Discontinuations (${discTotal})</div>
+        ${discHtml || '<div class="attn-empty">No discontinuations recorded at this scope.</div>'}
+      </div>
+    </div>
+    ${detail}
+    ${pendingNote}`;
+}
+
+/* ---------------------------------------------------------------- safety */
+let safetySort = { key: 'start', dir: 'desc' };
+let safetyType = 'all';
+
+function setSafetySort(key) {
+  if (safetySort.key === key) safetySort.dir = safetySort.dir === 'asc' ? 'desc' : 'asc';
+  else safetySort = { key, dir: key === 'start' ? 'desc' : 'asc' };
+  renderSafety();
+}
+function setSafetyType(t) { safetyType = t; renderSafety(); }
+
+/** Flatten every participant's safety events into one list of rows. */
+function safetyRows() {
+  const rows = [];
+  scoped().forEach((p) => {
+    (p.safetyEvents || []).forEach((e) => {
+      rows.push({
+        id: p.id, site: p.site || '—', arm: p.armLabel, armNum: p.arm,
+        type: e.type, event: e.event, term: e.term, start: e.start || '',
+        details: e.details, severity: e.severity, outcome: e.outcome,
+      });
+    });
+  });
+  return rows;
+}
+
+function renderSafety() {
+  const all = safetyRows();
+  const rows = all
+    .filter((r) => safetyType === 'all' || r.type.toLowerCase() === safetyType)
+    .sort((a, b) => {
+      const k = safetySort.key;
+      const va = String(a[k] ?? ''); const vb = String(b[k] ?? '');
+      const cmp = k === 'start' ? va.localeCompare(vb) : va.localeCompare(vb, undefined, { numeric: true });
+      return safetySort.dir === 'asc' ? cmp : -cmp;
+    });
+
+  // ---- summary by site: enrolled, AEs total, SAEs, CAEs
+  const sites = currentSite === 'all' ? siteList() : [currentSite];
+  const summary = sites.map((site) => {
+    const list = DATA.participants.filter((p) => p.site === site);
+    const enrolled = list.filter((p) => p.enrolled).length;
+    const ev = list.flatMap((p) => p.safetyEvents || []);
+    return {
+      site, enrolled,
+      ae: ev.filter((e) => e.type === 'AE').length,
+      sae: ev.filter((e) => e.type === 'SAE').length,
+      cae: ev.filter((e) => e.type === 'CAE' && e.confirmed).length,
+    };
+  }).filter((r) => r.enrolled > 0 || r.ae > 0 || r.cae > 0);
+
+  const tot = summary.reduce((a, r) => ({
+    enrolled: a.enrolled + r.enrolled, ae: a.ae + r.ae, sae: a.sae + r.sae, cae: a.cae + r.cae,
+  }), { enrolled: 0, ae: 0, sae: 0, cae: 0 });
+
+  const th = (key, label, cls) => {
+    const active = safetySort.key === key;
+    const arrow = active ? (safetySort.dir === 'asc' ? '▲' : '▼') : '<span class="sort-idle">↕</span>';
+    return `<th class="sortable ${cls || ''} ${active ? 'sorted' : ''}" onclick="setSafetySort('${key}')">${esc(label)} <span class="sort-arrow">${arrow}</span></th>`;
+  };
+
+  const typeChip = (t) => `<span class="ev-chip ev-${t.toLowerCase()}">${t}</span>`;
+
+  EL('safety').innerHTML = `
+    <div class="section-head"><h2>Safety events</h2>
+      <span class="muted-cell">${tot.ae} AE${tot.ae === 1 ? '' : 's'} · ${tot.sae} SAE${tot.sae === 1 ? '' : 's'} · ${tot.cae} CAE${tot.cae === 1 ? '' : 's'}</span></div>
+    <div class="cap">Adverse events come from the five log slots on the Adverse Events eCRF; clinical asthma
+      exacerbations from the CAE Assessment, counted where the exacerbation met the protocol definition.
+      AEs, SAEs and CAEs are counted as three separate categories — an event flagged serious appears under
+      SAEs only and is not also included in the AE total.</div>
+
+    <div class="table-scroll"><table class="summary-table">
+      <thead><tr>
+        <th>Site</th><th class="num">Enrolled n</th><th class="num">AEs total</th>
+        <th class="num">SAEs</th><th class="num">CAEs</th>
+      </tr></thead>
+      <tbody>
+        ${summary.map((r) => `<tr>
+          <td>${esc(r.site)}</td>
+          <td class="num">${r.enrolled}</td>
+          <td class="num">${r.ae}</td>
+          <td class="num ${r.sae ? 'flagged' : ''}">${r.sae}</td>
+          <td class="num">${r.cae}</td>
+        </tr>`).join('') || '<tr><td colspan="5" class="attn-empty">No enrolled participants at this scope.</td></tr>'}
+        ${summary.length > 1 ? `<tr class="total-row">
+          <td>All sites</td>
+          <td class="num">${tot.enrolled}</td>
+          <td class="num">${tot.ae}</td>
+          <td class="num">${tot.sae}</td>
+          <td class="num">${tot.cae}</td>
+        </tr>` : ''}
+      </tbody>
+    </table></div>
+
+    <div class="fu-subtitle" style="margin-top:20px">Event detail</div>
+    <div class="tracker-tabs" style="margin-bottom:12px">
+      ${[['all', 'All', all.length],
+         ['ae', 'AE', all.filter((r) => r.type === 'AE').length],
+         ['sae', 'SAE', all.filter((r) => r.type === 'SAE').length],
+         ['cae', 'CAE', all.filter((r) => r.type === 'CAE').length]]
+        .map(([v, t, n]) => `<button class="tt-btn ${safetyType === v ? 'active' : ''}" onclick="setSafetyType('${v}')">${t} (${n})</button>`).join('')}
+    </div>
+    ${rows.length ? `<div class="table-scroll" style="max-height:460px; overflow:auto"><table class="detail-table">
+      <thead><tr>
+        ${th('id', 'Participant ID')}
+        ${currentSite === 'all' ? th('site', 'Site') : ''}
+        ${th('arm', 'Arm')}
+        ${th('type', 'Type')}
+        ${th('event', 'Event')}
+        ${th('term', 'Term / description')}
+        ${th('start', 'Start')}
+        <th>Details</th>
+      </tr></thead>
+      <tbody>${rows.map((r) => `<tr>
+        <td class="idcell">${esc(r.id)}</td>
+        ${currentSite === 'all' ? `<td>${esc(r.site)}</td>` : ''}
+        <td>${esc(r.arm)} <span class="muted-cell">(Arm ${r.armNum})</span></td>
+        <td>${typeChip(r.type)}</td>
+        <td class="evcell">${esc(r.event)}</td>
+        <td>${esc(r.term)}</td>
+        <td class="nowrap">${esc(r.start || '—')}</td>
+        <td class="muted-cell">${esc(r.details)}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>`
+      : '<div class="attn-empty">No safety events recorded at this scope.</div>'}`;
+}
+
+/* ------------------------------------------------------ intensive monitoring */
+function renderIntensive() {
+  const enrolled = sentinels().filter((p) => p.enrolled);
+  const blocks = ['s1', 's2', 'ewe'];
+  const labels = { s1: 'Season 1', s2: 'Season 2', ewe: 'Extreme weather event (EWE)' };
+
+  const cards = blocks.map((key) => {
+    const all = enrolled.map((p) => p.monitoring.find((m) => m.key === key)).filter(Boolean);
+    const started = all.filter((b) => b.started);
+    const complete = all.filter((b) => b.state === 'complete').length;
+    const inProgress = all.filter((b) => b.state === 'in_progress').length;
+    const overdue = all.reduce((a, b) => a + b.days.filter((d) => d.state === 'overdue').length, 0);
+    const notStarted = all.length - started.length;
+    const visitsDone = all.reduce((a, b) => a + b.done, 0);
+    const visitsExpected = started.length * 5;
+    const p = visitsExpected ? pct(visitsDone, visitsExpected) : 0;
+    const triggered = key === 'ewe';
+
+    // per-day roll-up across participants
+    const dayLabels = ['D1', 'D2-6', 'D7', 'D8-13', 'D14'];
+    const widths = [9, 22, 9, 26, 9];
+    const dayBar = dayLabels.map((lab, i) => {
+      const done = all.filter((b) => b.days[i] && b.days[i].state === 'done').length;
+      const share = started.length ? done / started.length : 0;
+      return `<div style="flex:${widths[i]}">
+        <div class="seg" style="background:linear-gradient(to right, var(--good) ${share * 100}%, #e6e5e0 ${share * 100}%)" title="${lab}: ${done} of ${started.length} captured"></div>
+        <div class="lab">${lab}</div>
+      </div>`;
+    }).join('');
+
+    if (!started.length) {
+      return `<div class="im-card">
+        <h4>${labels[key]}</h4>
+        <div class="im-big">Not yet started</div>
+        <div class="im-meter"><span style="width:0%"></span></div>
+        <div class="im-note">${triggered
+          ? 'No qualifying weather event has been captured for any enrolled sentinel at this scope.'
+          : `No enrolled sentinel at this scope has a recorded D1 for this block (${all.length} enrolled).`}</div>
+      </div>`;
+    }
+
+    return `<div class="im-card">
+      <h4>${labels[key]}</h4>
+      <div class="im-big">${complete} of ${started.length} <span style="font-size:11.5px; font-weight:500; color:var(--muted);">block${started.length === 1 ? '' : 's'} complete</span></div>
+      <div class="im-meter"><span style="width:${p}%; background:${ragColour(ragCompletion(p))}"></span></div>
+      <div class="im-breakdown">
+        <span class="b"><span class="sw" style="background:var(--good)"></span>${complete} complete</span>
+        <span class="b"><span class="sw" style="background:var(--blue)"></span>${inProgress} in progress</span>
+        <span class="b"><span class="sw" style="background:var(--critical)"></span>${overdue} day-visit${overdue === 1 ? '' : 's'} overdue</span>
+        <span class="b"><span class="sw" style="background:#e6e5e0"></span>${notStarted} not started</span>
+      </div>
+      <div class="im-days">${dayBar}</div>
+    </div>`;
+  }).join('');
+
+  EL('intensive').innerHTML = `
+    <div class="section-head"><h2>Intensive monitoring periods</h2></div>
+    <div class="cap">D1 · D2–6 · D7 · D8–13 · D14, anchored on each participant's recorded D1 — these events carry
+      placeholder day offsets in REDCap, so there is no protocol date to compare against. Denominator is
+      <b>enrolled sentinels</b> (${enrolled.length} at this scope). EWE blocks are weather-triggered, so completeness
+      is reported without an expected date.</div>
+    <div class="im-grid">${cards}</div>`;
+}
+
+/* ----------------------------------------------------- eCRF completeness */
+function renderEcrf() {
+  const sites = currentSite === 'all' ? siteList() : [currentSite];
+  const labels = [];
+  DATA.participants.filter((p) => p.arm === 1).some((p) => {
+    if (p.followUps.length) { p.followUps.forEach((f) => labels.push(f.label)); return true; }
+    return false;
+  });
+  const cols = ['W0', ...labels];
+
+  const cellFor = (site, col) => {
+    const list = DATA.participants.filter((p) => p.arm === 1 && p.enrolled && p.site === site);
+    let done = 0; let total = 0; let n = 0;
+    list.forEach((p) => {
+      if (col === 'W0') {
+        if (p.enrolmentCompleteness) { done += p.enrolmentCompleteness.done; total += p.enrolmentCompleteness.total; n += 1; }
+        return;
+      }
+      const f = p.followUps.find((x) => x.label === col);
+      if (!f || f.state === 'upcoming' || f.state === 'exited') return;
+      if (f.completeness) { done += f.completeness.done; total += f.completeness.total; n += 1; }
+    });
+    return n && total ? pct(done, total) : null;
+  };
+
+  EL('ecrf').innerHTML = `
+    <div class="section-head"><h2>eCRF completeness by visit</h2></div>
+    <div class="cap">Share of the instruments designated to each visit that are marked <b>Complete</b> in REDCap.
+      This is form-level completion status as set by the data capturer, not a field-by-field audit.
+      <b>Enrolled sentinels only</b> — in-screening and screen-fail records are never in this denominator.
+      Grey = no enrolled participant at that site has reached the window yet.
+      ≥90% green · 80–89% amber · &lt;80% red.</div>
+    <div class="table-scroll"><table class="heat-table">
+      <thead><tr><th>Site</th>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+      <tbody>${sites.map((s) => `<tr>
+        <td class="sitecell">${esc(s)}</td>
+        ${cols.map((c) => {
+          const v = cellFor(s, c);
+          if (v === null) return '<td class="hcell na">—</td>';
+          const r = ragCompletion(v);
+          return `<td class="hcell ${r === 'green' ? 'g' : r === 'amber' ? 'a' : 'r'}" title="${v}% of designated forms complete">${v}%</td>`;
+        }).join('')}
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+}
+
+/* ------------------------------------------------------ participant tracker */
+function renderTracker() {
+  const list = (trackerArm === 'sentinel' ? sentinels() : households())
+    .filter((p) => p.enrolled)
+    .filter((p) => !trackerQuery || String(p.id).toLowerCase().includes(trackerQuery.toLowerCase()))
+    .filter((p) => {
+      if (trackerStatus === 'all') return true;
+      if (trackerStatus === 'overdue') return p.followUps.some((f) => f.state === 'overdue');
+      return p.status === trackerStatus;
+    });
+
+  const weekLabels = [];
+  const src = (trackerArm === 'sentinel' ? sentinels() : households()).find((p) => p.followUps.length);
+  if (src) src.followUps.forEach((f) => weekLabels.push(f.label));
+
+  const legend = Object.values(VSTATUS)
+    .map((v) => `<span class="li"><span class="vdot" style="background:${v.colour}"></span>${v.label}</span>`).join('');
+
+  // Screening and Enrolment sit ahead of the follow-up weeks so the row reads as the
+  // participant's whole journey rather than starting mid-way at W4.
+  const leadCells = (p) => {
+    const cell = (state, label, date, comp) => {
+      const tip = `${label} — ${state === 'done' ? 'captured' : state === 'partial' ? 'data started, no date' : 'nothing captured'}` +
+        (date ? ` · ${date}` : '') +
+        (comp ? ` · ${comp.done}/${comp.total} eCRFs complete` : '');
+      const colour = state === 'done' ? VSTATUS.done.colour
+        : state === 'partial' ? VSTATUS.due.colour : VSTATUS.upcoming.colour;
+      return `<td class="wk"><span class="vdot" style="background:${colour}" title="${esc(tip)}"></span></td>`;
+    };
+    const scrState = p.screeningDate ? 'done' : p.screened ? 'partial' : 'none';
+    const enrState = p.enrolmentDate ? 'done' : p.enrolled ? 'partial' : 'none';
+    return cell(scrState, 'Screening', p.screeningDate, p.screeningCompleteness)
+      + cell(enrState, 'Enrolment (W0)', p.enrolmentDate, p.enrolmentCompleteness).replace('class="wk"', 'class="wk lead-end"');
+  };
+
+  const bodyRows = list.map((p) => {
+    const cells = weekLabels.map((lab) => {
+      const f = p.followUps.find((x) => x.label === lab);
+      if (!f) return '<td class="wk"></td>';
+      const tip = `${lab} — ${VSTATUS[f.state].label}` +
+        (f.expected ? ` (expected ${f.expected}` : '') +
+        (f.windowEnd ? `, window to ${f.windowEnd})` : f.expected ? ')' : '') +
+        (f.actual ? ` · attended ${f.actual}` : '') +
+        (f.reason ? ` · ${f.reason}` : '');
+      return `<td class="wk"><span class="vdot" style="background:${VSTATUS[f.state].colour}" title="${esc(tip)}"></span></td>`;
+    }).join('');
+
+    const mon = p.monitoring.map((b) =>
+      `<span class="vdot" style="background:${b.state === 'complete' ? 'var(--good)' : b.state === 'in_progress' ? 'var(--blue)' : '#e6e5e0'}"
+        title="${esc(b.label)}: ${b.done}/${b.total} captured${b.started ? ' · D1 ' + b.started : ' · not started'}"></span>`
+    ).join(' ');
+
+    return `<tr>
+      <td class="idcell">${esc(p.id)}</td>
+      ${currentSite === 'all' ? `<td>${esc(p.site || '—')}</td>` : ''}
+      <td>${esc(p.enrolmentDate || '—')}</td>
+      <td><span class="status-chip ${p.status}">${esc(p.status.replace('_', ' '))}</span></td>
+      ${leadCells(p)}
+      ${cells}
+      <td style="white-space:nowrap">${mon}</td>
+    </tr>`;
+  }).join('');
+
+  const nS = sentinels().filter((p) => p.enrolled).length;
+  const nH = households().filter((p) => p.enrolled).length;
+
+  EL('tracker').innerHTML = `
+    <div class="section-head"><h2>Participant tracker</h2></div>
+    <div class="cap">Enrolled participants only — screen failures and in-screening records are excluded.
+      <b>Scr</b> is the screening visit and <b>W0</b> the enrolment visit; the follow-up weeks run after them.
+      Hover any marker for expected date, window and actual date. The final column summarises the three
+      intensive monitoring blocks (S1 · S2 · EWE).</div>
+    <div class="tracker-tabs">
+      <button class="tt-btn ${trackerArm === 'sentinel' ? 'active' : ''}" onclick="setTrackerArm('sentinel')">Sentinel (${nS})</button>
+      <button class="tt-btn ${trackerArm === 'household' ? 'active' : ''}" onclick="setTrackerArm('household')">Household (${nH})</button>
+    </div>
+    <div class="tracker-controls">
+      <input type="search" id="t-q" placeholder="Find record ID" value="${esc(trackerQuery)}">
+      <select id="t-status">
+        ${[['all', 'Any status'], ['active', 'In follow-up'], ['overdue', 'Has overdue visit'], ['paused', 'Paused'], ['exited', 'Exited']]
+          .map(([v, t]) => `<option value="${v}"${trackerStatus === v ? ' selected' : ''}>${t}</option>`).join('')}
+      </select>
+    </div>
+    <div class="tracker-legend">${legend}</div>
+    ${list.length ? `<div class="tracker-scroll"><table class="tracker">
+      <thead><tr>
+        <th>ID</th>${currentSite === 'all' ? '<th>Site</th>' : ''}<th>Enrolled</th><th>Status</th>
+        <th class="wk lead">Scr</th><th class="wk lead">W0</th>
+        ${weekLabels.map((w) => `<th class="wk">${esc(w)}</th>`).join('')}
+        <th>S1·S2·EWE</th>
+      </tr></thead>
+      <tbody>${bodyRows}</tbody>
+    </table></div>` : `<div class="tracker-empty">No enrolled ${trackerArm} participants match at this scope.</div>`}`;
+
+  const q = EL('t-q');
+  if (q) q.addEventListener('input', (e) => { trackerQuery = e.target.value; renderTracker(); EL('t-q').focus(); });
+  const st = EL('t-status');
+  if (st) st.addEventListener('change', (e) => { trackerStatus = e.target.value; renderTracker(); });
+}
+function setTrackerArm(a) { trackerArm = a; renderTracker(); }
+
+/* ---------------------------------------------------------- setup state */
+const APP_SHELL = EL('app').innerHTML;
+function restoreApp() {
+  if (!EL('siteTabs')) EL('app').innerHTML = APP_SHELL;
+}
+function renderSetup(message) {
+  EL('status').innerHTML = '<span class="status-dot bad"></span>Not connected';
+  EL('app').innerHTML = `<div class="setup">
+    <h2>Connect this dashboard to REDCap</h2>
+    <p>${esc(message)}</p>
+    <p>Add these in Netlify under <b>Site configuration → Environment variables</b>, then redeploy:</p>
+    <pre>REDCAP_API_URL    https://redcap.uct.ac.za/api/
+REDCAP_API_TOKEN  &lt;project token for SENTINEL-01&gt;
+DASHBOARD_KEY     &lt;optional shared secret&gt;
+DASHBOARD_SITE    Oudtshoorn   (optional — this is the default)</pre>
+    <p>The token stays inside the Netlify function. The browser only ever receives counts and a
+    de-identified participant table, filtered to this site on the server.</p>
+    <p><button class="ghost" id="demo">View with sample data</button></p>
+  </div>`;
+  const b = EL('demo');
+  if (b) b.addEventListener('click', () => { DATA = sampleData(); DATA.demo = true; restoreApp(); applyScope(); render(); });
+}
+
+/* ------------------------------------------------- sample data (no API) */
+function sampleData() {
+  const SITES = [SITE_SCOPE];
+  const SCHED = {
+    1: { labels: ['W4', 'W8', 'W12', 'W16', 'W20', 'W26', 'W30', 'W34', 'W38', 'W42', 'W46', 'W52'],
+         offs: [27, 55, 83, 111, 139, 181, 209, 237, 265, 293, 321, 363],
+         win: [7, 7, 7, 7, 7, 14, 7, 7, 7, 7, 7, 14] },
+    2: { labels: ['W12', 'W26', 'W38', 'W52'], offs: [83, 181, 265, 363], win: [14, 14, 14, 14] },
+  };
+  const today = new Date('2026-08-18');
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const add = (d, n) => new Date(d.getTime() + n * DAY_MS);
+  let seed = 11;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+
+  const FAILS = {
+    'Inclusion criteria not met': ['No physician-diagnosed asthma confirmed', 'Outside eligible age range (6–15y)', 'Case definition not confirmed'],
+    'Exclusion criterion present': ['Currently on biologic therapy', 'Significant comorbid illness'],
+    'Other': ['Relocating from catchment before study end', 'Declined after consent discussion'],
+  };
+
+  const participants = [];
+  for (let i = 1; i <= 46; i++) {
+    const arm = rnd() < 0.62 ? 1 : 2;
+    const site = SITES[Math.floor(rnd() * SITES.length)];
+    const screen = add(today, -Math.floor(rnd() * 170) - 20);
+    const r = rnd();
+    let status = 'active';
+    if (r < 0.14) status = 'screen_fail';
+    else if (r < 0.21) status = 'in_screening';
+    else if (r < 0.27) status = 'exited';
+    const enrolled = status === 'active' || status === 'exited';
+    const enrolDate = enrolled ? add(screen, 7) : null;
+
+    const followUps = [];
+    if (enrolled) {
+      const sch = SCHED[arm];
+      for (let k = 0; k < sch.labels.length; k++) {
+        const exp = add(enrolDate, sch.offs[k]);
+        const ws = add(exp, -sch.win[k]); const we = add(exp, sch.win[k]);
+        let state = 'upcoming'; let actual = null;
+        if (today > we) {
+          const q = rnd();
+          if (status === 'exited' && k > sch.labels.length / 2) state = 'exited';
+          else if (q < 0.79) { state = 'done'; actual = iso(add(exp, Math.floor(rnd() * 9) - 4)); }
+          else if (q < 0.89) state = 'missed';
+          else state = 'overdue';
+        } else if (today >= ws) {
+          state = rnd() < 0.5 ? 'done' : 'due';
+          if (state === 'done') actual = iso(today);
+        }
+        const totalForms = 7;
+        followUps.push({
+          label: sch.labels[k], expected: iso(exp), windowStart: iso(ws), windowEnd: iso(we), actual, state,
+          daysOut: state === 'overdue' ? Math.round((today - we) / DAY_MS) : null,
+          reason: state === 'missed' ? 'Caregiver unavailable' : null,
+          completeness: state === 'done' ? { done: Math.max(4, Math.round(totalForms * (0.8 + rnd() * 0.2))), total: totalForms }
+            : state === 'missed' || state === 'overdue' ? { done: Math.round(totalForms * rnd() * 0.5), total: totalForms } : null,
+        });
+      }
+    }
+
+    const monitoring = ['s1', 's2', 'ewe'].map((key, bi) => {
+      const started = enrolled && arm === 1 && rnd() < (bi === 0 ? 0.55 : bi === 1 ? 0.12 : 0.18);
+      const d1 = started ? add(enrolDate, 100 + bi * 150) : null;
+      const days = ['D1', 'D2-6', 'D7', 'D8-13', 'D14'].map((lab, di) => {
+        const off = [0, 1, 6, 7, 13][di];
+        const exp = d1 ? iso(add(d1, off)) : null;
+        let state = 'not_started';
+        if (started) {
+          if (exp && new Date(exp) <= today) state = rnd() < 0.82 ? 'done' : 'overdue';
+          else state = 'upcoming';
+        }
+        return { label: lab, expected: exp, actual: state === 'done' ? exp : null, state };
+      });
+      const done = days.filter((d) => d.state === 'done').length;
+      return { key, label: ['Season 1', 'Season 2', 'Extreme weather'][bi], started: d1 ? iso(d1) : null,
+        done, total: 5, state: done === 5 ? 'complete' : done > 0 ? 'in_progress' : 'not_started', days };
+    });
+
+    let cat = null; let reason = null;
+    if (status === 'screen_fail') {
+      cat = Object.keys(FAILS)[Math.floor(rnd() * 3)];
+      const opts = FAILS[cat];
+      reason = opts[Math.floor(rnd() * opts.length)];
+    }
+
+    participants.push({
+      id: (arm === 1 ? 'SEN-' : 'HHC-') + String(i).padStart(3, '0'),
+      arm, armLabel: arm === 1 ? 'Sentinel' : 'Household', site,
+      screened: true, screeningDate: iso(screen), enrolled,
+      enrolmentDate: enrolDate ? iso(enrolDate) : null,
+      screenFail: status === 'screen_fail', screenFailCategory: cat, screenFailReason: reason,
+      screenFailBasis: status === 'screen_fail' ? 'Explicit failing answer on an eligibility criterion' : null,
+      failedCriteria: [],
+      eligibilityStarted: status !== 'in_screening' || rnd() < 0.6,
+      eligibilityComplete: status !== 'in_screening',
+      eligibilityComments: null,
+      inclusionAnswered: status === 'in_screening' ? Math.floor(rnd() * 9) + 2 : (arm === 1 ? 13 : 3),
+      inclusionTotal: arm === 1 ? 13 : 3,
+      exclusionAnswered: status === 'in_screening' ? Math.floor(rnd() * 5) : 7,
+      exclusionTotal: 7,
+      exit: status === 'exited'
+        ? { date: iso(add(enrolDate, 180)), type: ['Study withdrawal', 'Lost to follow-up', 'Permanent discontinuation'][Math.floor(rnd() * 3)] }
+        : null,
+      status, followUps, monitoring, contactAttempts: [],
+      adverse: { ae: 0, sae: 0, cae: 0 },
+      safetyEvents: [],
+      enrolmentCompleteness: enrolled ? { done: Math.max(6, Math.round(9 * (0.8 + rnd() * 0.2))), total: 9 } : null,
+      screeningCompleteness: { done: Math.max(3, Math.round(5 * (0.8 + rnd() * 0.2))), total: 5 },
+      siteSource: 'eCRF', siteMismatch: false, dag: null,
+    });
+  }
+
+  // ---- safety events, generated per enrolled participant
+  const TERMS = ['Coughing', '10066648', '10046308', '10049200', '10047921', "Couldn't breath", 'Wheezing', 'Fever'];
+  const SEV = ['Mild', 'Moderate', 'Severe'];
+  const OUT = ['Resolved', 'Resolving', 'Not resolved'];
+  participants.filter((p) => p.enrolled).forEach((p) => {
+    const visitEvents = ['enrolment_w0_arm_' + p.arm,
+      ...p.followUps.filter((f) => f.state === 'done').map((f) => f.event
+        || 'followup_' + f.label.toLowerCase() + '_arm_' + p.arm)];
+    const nAe = rnd() < 0.28 ? Math.ceil(rnd() * 3) : 0;
+    for (let k = 0; k < nAe; k++) {
+      const ev = visitEvents[Math.floor(rnd() * visitEvents.length)];
+      const start = add(new Date(p.enrolmentDate), Math.floor(rnd() * 150));
+      const sev = SEV[Math.floor(rnd() * SEV.length)];
+      const out = OUT[Math.floor(rnd() * OUT.length)];
+      const serious = rnd() < 0.08;
+      const ended = rnd() < 0.7 ? iso(add(start, Math.ceil(rnd() * 6))) : null;
+      p.safetyEvents.push({
+        type: serious ? 'SAE' : 'AE', event: ev, term: TERMS[Math.floor(rnd() * TERMS.length)],
+        start: iso(start), stop: ended, severity: sev, outcome: out, sae: serious,
+        details: [sev, out, ended ? 'ended ' + ended : null].filter(Boolean).join(' · '),
+      });
+    }
+    if (rnd() < 0.14) {
+      const ev = visitEvents[Math.floor(rnd() * visitEvents.length)];
+      const start = add(new Date(p.enrolmentDate), Math.floor(rnd() * 150));
+      const swab = rnd() < 0.6;
+      p.safetyEvents.push({
+        type: 'CAE', event: ev, term: 'Confirmed clinical asthma exacerbation',
+        start: iso(start), stop: null, severity: null, outcome: 'Resolved',
+        nasalSwab: swab, confirmed: true, hospitalised: false,
+        details: 'Resolved · ' + (swab ? 'nasal swab collected' : 'nasal swab NOT collected'),
+      });
+    }
+    p.safetyEvents.sort((a, b) => a.start.localeCompare(b.start));
+    p.adverse = {
+      ae: p.safetyEvents.filter((e) => e.type === 'AE').length,
+      sae: p.safetyEvents.filter((e) => e.type === 'SAE').length,
+      cae: p.safetyEvents.filter((e) => e.type === 'CAE' && e.confirmed).length,
+    };
+  });
+
+  return {
+    generatedAt: new Date().toISOString(), asOf: '2026-08-18', recordRows: participants.length * 8,
+    participants,
+    config: {
+      targets: { totalSentinels: 40, perSite: 40, studyStart: '2026-02-16', deadline: '2026-10-31',
+        bySite: { [SITE_SCOPE]: 40 } },
+      rag: { enrolment: { green: 75, amber: 50 }, completion: { green: 90, amber: 80 } },
+      siteScope: SITE_SCOPE, sites: [SITE_SCOPE], unplacedRecords: 0,
+    },
+    summary: { siteQuality: { fromEcrf: participants.length, fromDag: 0, unassigned: 0, mismatches: [] } },
+  };
+}
+
+window.setSite = setSite;
+window.setTrackerArm = setTrackerArm;
+window.setSafetySort = setSafetySort;
+window.setSafetyType = setSafetyType;
+EL('refresh').addEventListener('click', () => load(true));
+load(false);
+setInterval(() => load(false), 5 * 60 * 1000);
+
+</script>
+</body>
+</html>
