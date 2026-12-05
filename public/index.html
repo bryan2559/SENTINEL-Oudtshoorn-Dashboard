@@ -562,11 +562,6 @@
   .chart-table{margin-top:12px;}
   .chart-table summary{cursor:pointer; font-size:11.5px; color:var(--navy-soft); user-select:none;}
   .chart-table summary:hover{text-decoration:underline;}
-  .site-locked{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:9px 0 12px;
-    font-size:15px; font-weight:700; color:var(--navy); border-bottom:2px solid var(--border); margin-bottom:18px;}
-  .site-locked .lock-label{font-size:9.5px; font-weight:700; letter-spacing:.6px; text-transform:uppercase;
-    color:var(--muted); background:var(--neutral-bg); padding:2px 8px; border-radius:3px;}
-  .site-locked .lock-note{font-size:11.5px; font-weight:400; color:var(--text-secondary);}
   @media (max-width:760px){ .accrual-svg{min-width:680px;} .chart-wrap{overflow-x:auto;} }
 
   /* ---- data governance note ---- */
@@ -792,6 +787,12 @@ function renderGovernance() {
           calls only this site's own endpoint and receives aggregate counts plus a participant table
           with identifiers already removed.</div>
       </div>
+      ${cfg.siteFilter ? `<div class="gov-item">
+        <div class="gov-t">This dashboard is limited to ${esc(cfg.siteFilter)}</div>
+        <div class="gov-d">The filter is applied in the Netlify function, before any data reaches the
+          browser, so no other site's participants are retrieved or transmitted. Every figure on this page
+          is computed from ${esc(cfg.siteFilter)} alone, against that site's own recruitment target.</div>
+      </div>` : ''}
       <div class="gov-item">
         <div class="gov-t">What is shown, and to whom</div>
         <div class="gov-d">Pages display participant <b>record IDs</b>, site, arm, visit dates and
@@ -805,9 +806,11 @@ function renderGovernance() {
 function renderTabs() {
   const locked = DATA.config && DATA.config.siteFilter;
   if (locked) {
+    // One tab, in the ordinary tab styling. What the scope means is explained once,
+    // in the data-governance panel, rather than repeated above every view.
+    const n = DATA.participants.filter((p) => p.arm === 1 && p.enrolled).length;
     EL('siteTabs').innerHTML =
-      `<div class="site-locked"><span class="lock-label">Site</span>${esc(locked)}
-        <span class="lock-note">This dashboard shows ${esc(locked)} only. Other sites are not included in the data it receives.</span></div>`;
+      `<button class="site-tab active" aria-current="page">${esc(locked)} <span class="n">${n}</span></button>`;
     return;
   }
   const sites = siteList();

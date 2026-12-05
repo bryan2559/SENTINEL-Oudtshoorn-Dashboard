@@ -9,7 +9,7 @@ site **server-side**, before anything is sent to the browser. The page is not me
 showing one site out of six — the other five never leave the function. Opening developer
 tools on this deployment reveals Oudtshoorn participants and nothing else.
 
-The site tabs are replaced by a fixed site label, the By-site comparison table is hidden,
+The site bar shows a single Oudtshoorn tab, the By-site comparison table is hidden,
 and every figure — targets, RAG, pace, follow-up windows, safety events, the recruitment
 chart — is computed from Oudtshoorn's participants alone.
 
