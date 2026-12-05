@@ -19,6 +19,112 @@ function parseDate(value) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+const MONTHS = {
+  jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+  jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
+};
+
+/**
+ * Parse a date from a field that REDCap does not validate.
+ *
+ * `datecaptured14` on the Enrolment eCRF is a plain text field, so capturers can type
+ * anything. This accepts the formats actually likely in a dmy project:
+ *   2026-03-16, 16/03/2026, 16-03-2026, 16.03.2026, 16 Mar 2026, 16-Mar-2026
+ * Day-first is assumed for all-numeric separated forms, matching the project's
+ * date_dmy convention everywhere else. Anything unrecognised returns null so the
+ * caller can fall back to the next field rather than inventing a date.
+ */
+function parseLooseDate(value) {
+  if (value === undefined || value === null) return null;
+  const s = String(value).trim();
+  if (!s) return null;
+
+  // ISO / REDCap raw: YYYY-MM-DD
+  let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if (m) return makeDate(+m[1], +m[2], +m[3]);
+
+  // Day-first numeric: DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY (2- or 4-digit year)
+  m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
+  if (m) {
+    let year = +m[3];
+    if (year < 100) year += year < 70 ? 2000 : 1900;
+    return makeDate(year, +m[2], +m[1]);
+  }
+
+  // Day with month name: 16 Mar 2026, 16-Mar-2026, 16 March 2026
+  m = s.match(/^(\d{1,2})[-\s]([A-Za-z]{3,})[-\s](\d{2,4})/);
+  if (m) {
+    const mon = MONTHS[m[2].slice(0, 3).toLowerCase()];
+    if (mon === undefined) return null;
+    let year = +m[3];
+    if (year < 100) year += year < 70 ? 2000 : 1900;
+    return makeDate(year, mon + 1, +m[1]);
+  }
+
+  return null;
+}
+
+function makeDate(year, month, day) {
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const d = new Date(Date.UTC(year, month - 1, day));
+  // Reject rolled-over nonsense such as 31/02
+  if (d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) return null;
+  if (year < 2000 || year > 2100) return null;
+  return d;
+}
+
+/**
+ * Resolve the enrolment anchor, trying each configured field in order and reporting
+ * which one supplied the date so the dashboard can flag fallbacks.
+ */
+function resolveEnrolmentAnchor(enrolmentRow, screeningDate) {
+  for (const field of C.ENROLMENT_ANCHOR_FIELDS) {
+    const raw = enrolmentRow[field];
+    if (raw === undefined || raw === '') continue;
+    const d = parseLooseDate(raw);
+    if (d) {
+      return {
+        date: d,
+        field,
+        label: C.ANCHOR_FIELD_LABELS[field] || field,
+        fallback: field !== C.ENROLMENT_ANCHOR_FIELDS[0],
+        unparsed: null,
+      };
+    }
+    // Field had content but could not be read as a date — keep it for the warning.
+    if (field === C.ENROLMENT_ANCHOR_FIELDS[0]) {
+      const rest = resolveEnrolmentAnchorRest(enrolmentRow, screeningDate, raw);
+      if (rest) return rest;
+    }
+  }
+  if (screeningDate) {
+    return {
+      date: screeningDate, field: 'screening',
+      label: C.ANCHOR_FIELD_LABELS.screening, fallback: true, unparsed: null,
+    };
+  }
+  return { date: null, field: null, label: null, fallback: false, unparsed: null };
+}
+
+function resolveEnrolmentAnchorRest(enrolmentRow, screeningDate, unparsedRaw) {
+  for (const field of C.ENROLMENT_ANCHOR_FIELDS.slice(1)) {
+    const d = parseLooseDate(enrolmentRow[field]);
+    if (d) {
+      return {
+        date: d, field, label: C.ANCHOR_FIELD_LABELS[field] || field,
+        fallback: true, unparsed: unparsedRaw,
+      };
+    }
+  }
+  if (screeningDate) {
+    return {
+      date: screeningDate, field: 'screening', label: C.ANCHOR_FIELD_LABELS.screening,
+      fallback: true, unparsed: unparsedRaw,
+    };
+  }
+  return null;
+}
+
 function toISO(date) {
   return date ? date.toISOString().slice(0, 10) : null;
 }
@@ -39,9 +145,27 @@ function firstDate(row, fields) {
   return null;
 }
 
+/**
+ * REDCap form-status and survey metadata, which is NOT evidence that a visit happened.
+ *
+ * A flat export returns `<form>_complete` for every instrument designated to an event,
+ * whether or not anyone has touched it — untouched forms come back as '0' (Incomplete).
+ * Because this dashboard requests a `_complete` field for all ~80 instruments to build
+ * the eCRF completeness heatmap, every event on every record arrives carrying those
+ * fields. Counting them as data made untouched events look populated: an intensive
+ * monitoring block with nothing recorded reported as complete, with all five days done.
+ */
+function isMetaField(key) {
+  return /_complete$/.test(key)
+    || /_timestamp$/.test(key)
+    || key === 'redcap_survey_identifier';
+}
+
+/** True when the row holds at least one real data value, ignoring form-status metadata. */
 function hasAnyValue(row, skip) {
   return Object.keys(row).some(
-    (k) => !skip.has(k) && row[k] !== '' && row[k] !== null && row[k] !== undefined
+    (k) => !skip.has(k) && !isMetaField(k)
+      && row[k] !== '' && row[k] !== null && row[k] !== undefined
   );
 }
 
@@ -158,17 +282,37 @@ function groupRecords(rows) {
     if (id === undefined || id === '') continue;
     const eventName = row.redcap_event_name || '';
     if (!byRecord.has(id)) {
-      byRecord.set(id, { id, arm: null, events: {}, dag: row.redcap_data_access_group || null });
+      byRecord.set(id, {
+        id, arm: null, events: {}, rows: {},
+        dag: row.redcap_data_access_group || null,
+      });
     }
     const rec = byRecord.get(id);
     const arm = armFromEvent(eventName);
     if (arm && !rec.arm) rec.arm = arm;
-    if (!rec.events[eventName]) rec.events[eventName] = {};
-    const target = rec.events[eventName];
+
+    const cleaned = {};
     for (const [k, v] of Object.entries(row)) {
       if (STRUCTURAL.has(k)) continue;
-      if (v !== '' && v !== null && v !== undefined) target[k] = v;
+      if (v !== '' && v !== null && v !== undefined) cleaned[k] = v;
     }
+
+    // Every raw row is kept, one per repeating instance. REDCap returns a separate
+    // row for each instance of a repeating instrument, and logs such as Adverse
+    // Events can hold several real events per visit. Merging them (below) is fine
+    // for "did this visit happen" questions but destroys the individual entries,
+    // so anything that counts occurrences reads this list instead.
+    if (!rec.rows[eventName]) rec.rows[eventName] = [];
+    rec.rows[eventName].push({
+      instrument: row.redcap_repeat_instrument || '',
+      instance: row.redcap_repeat_instance || '',
+      data: cleaned,
+    });
+
+    // Merged view, unchanged: used for visit dates, completeness and status, where
+    // "any value present on this event" is the right question.
+    if (!rec.events[eventName]) rec.events[eventName] = {};
+    Object.assign(rec.events[eventName], cleaned);
   }
   return [...byRecord.values()];
 }
@@ -192,7 +336,8 @@ function visitOutcome(events, name) {
   if (date || conducted === '1') {
     return { status: 'conducted', date, reason: null };
   }
-  // Data captured but no date and no explicit yes/no
+  // Real data captured, but no date and no explicit yes/no. Form-status fields are
+  // excluded (see isMetaField), so this means someone actually entered something.
   if (hasAnyValue(row, new Set())) {
     return { status: 'partial', date: null, reason: null };
   }
@@ -201,8 +346,11 @@ function visitOutcome(events, name) {
 
 function classifyScheduled(visit, expected, windowStart, windowEnd, today) {
   if (visit.status === 'conducted') {
-    let timing = 'in_window';
+    // Timing is only knowable from a date. A visit marked conducted with no date
+    // recorded is 'done' with timing unknown, not silently "in window".
+    let timing = null;
     if (visit.date) {
+      timing = 'in_window';
       if (visit.date < windowStart) timing = 'early';
       else if (visit.date > windowEnd) timing = 'late';
     }
@@ -241,11 +389,21 @@ function eventCompleteness(events, eventName) {
  * One row per event occurrence, not per participant, so a participant with three AEs
  * across two visits produces three rows.
  */
-function extractSafetyEvents(events) {
+function extractSafetyEvents(eventRows) {
   const out = [];
 
-  for (const [eventName, row] of Object.entries(events)) {
+  for (const [eventName, instances] of Object.entries(eventRows)) {
+    for (const entry of instances) {
+      const row = entry.data;
+      const instance = entry.instance && Number(entry.instance) > 1 ? Number(entry.instance) : null;
     // ---- adverse events: five fixed log slots on the Adverse Events eCRF
+    // "Did any Adverse Events (AE) occur?" is the authoritative statement for this
+    // event. The log slots carry no branching logic, so a slot can still hold text after
+    // the gate was answered No — data typed and then superseded, or never cleared.
+    // Such rows are kept and flagged rather than dropped, but they are excluded from the
+    // AE and SAE counts so the totals agree with what REDCap asserts.
+    const gateNo = row.ae === '0';
+
     C.AE_SLOTS.forEach((slot, i) => {
       const term = row[slot.term];
       const start = row[slot.start];
@@ -263,7 +421,9 @@ function extractSafetyEvents(events) {
 
       out.push({
         type: sae ? 'SAE' : 'AE',
+        gateNo,
         slot: i + 1,
+        instance,
         event: eventName,
         term: term || 'Term not recorded',
         start: toISO(parseDate(start)) || start || null,
@@ -296,6 +456,7 @@ function extractSafetyEvents(events) {
 
       out.push({
         type: 'CAE',
+        instance,
         event: eventName,
         term: C.CAE.confirmedLabels[confirmed] || 'CAE episode recorded',
         start: toISO(parseDate(caeStart)) || caeStart || null,
@@ -309,10 +470,28 @@ function extractSafetyEvents(events) {
         details: details || '—',
       });
     }
+    }
   }
 
-  out.sort((a, b) => String(a.start).localeCompare(String(b.start)));
-  return out;
+  // Collapse only rows that are identical in every extracted value — a true duplicate
+  // export artefact, harmless to drop. Two entries that share a term and start date but
+  // differ in severity, outcome or end date are NOT merged: that is either a corrected
+  // entry or a genuine second event, and on a safety dashboard hiding one is worse than
+  // showing both. Both appear with their instance numbers so the discrepancy is visible
+  // and can be resolved in REDCap.
+  const seen = new Set();
+  const unique = out.filter((e) => {
+    const key = [
+      e.type, e.event, e.term, e.start, e.stop,
+      e.severity, e.outcome, e.sae, e.confirmed,
+    ].join('|');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  unique.sort((a, b) => String(a.start).localeCompare(String(b.start)));
+  return unique;
 }
 
 /**
@@ -323,8 +502,10 @@ function extractSafetyEvents(events) {
  */
 function countAdverseEvents(safetyEvents) {
   return {
-    ae: safetyEvents.filter((e) => e.type === 'AE').length,
-    sae: safetyEvents.filter((e) => e.type === 'SAE').length,
+    ae: safetyEvents.filter((e) => e.type === 'AE' && !e.gateNo).length,
+    sae: safetyEvents.filter((e) => e.type === 'SAE' && !e.gateNo).length,
+    // Log entries contradicted by "Did any Adverse Events occur? = No" on their event.
+    conflicts: safetyEvents.filter((e) => e.gateNo).length,
     cae: safetyEvents.filter((e) => e.type === 'CAE' && e.confirmed).length,
     caeAll: safetyEvents.filter((e) => e.type === 'CAE').length,
     total: safetyEvents.filter((e) => e.type !== 'CAE' || e.confirmed).length,
@@ -389,9 +570,10 @@ function buildParticipant(rec, today) {
   const enrolledRaw = enrolmentRow.enrolled;
   const enrolled = enrolledRaw === '1';
   const enrolmentDecided = enrolledRaw === '1' || enrolledRaw === '0';
-  const enrolmentDate = enrolled
-    ? firstDate(enrolmentRow, C.VISIT_DATE_FIELDS) || screeningDate
-    : null;
+  const anchor = enrolled
+    ? resolveEnrolmentAnchor(enrolmentRow, screeningDate)
+    : { date: null, field: null, label: null, fallback: false, unparsed: null };
+  const enrolmentDate = anchor.date;
 
   let screenFail = false;
   let screenFailReason = null;
@@ -507,9 +689,13 @@ function buildParticipant(rec, today) {
     }
   }
 
-  // Intensive monitoring blocks
-  const monitoring = C.MONITORING_BLOCKS.map((block) => {
-    const days = C.MONITORING_DAYS.map((d) => {
+  // Intensive monitoring blocks. The blocks and their sub-visits come from the
+  // instrument designations for THIS arm: sentinels run all five sub-visits of S1, S2
+  // and EWE, while household contacts have only D1 and D14 of S1 and S2 and no EWE
+  // block at all. Assuming a uniform five-day, three-block shape made every household
+  // block permanently incompletable and showed them an EWE block that does not exist.
+  const monitoring = C.monitoringBlocks(arm).map((block) => {
+    const days = block.days.map((d) => {
       const eventName = C.monitoringEventName(block.prefix, arm, d.suffix);
       const visit = visitOutcome(events, eventName);
       return {
@@ -560,7 +746,7 @@ function buildParticipant(rec, today) {
 
   const siteCode = enrolmentRow.site1 || screeningRow.site1 || null;
   const siteInfo = resolveSite(siteCode, rec.dag);
-  const safetyEvents = extractSafetyEvents(events);
+  const safetyEvents = extractSafetyEvents(rec.rows || {});
 
   return {
     id: rec.id,
@@ -581,6 +767,10 @@ function buildParticipant(rec, today) {
     enrolmentDecided,
     enrolled,
     enrolmentDate: toISO(enrolmentDate),
+    anchorField: anchor.field,
+    anchorLabel: anchor.label,
+    anchorFallback: anchor.fallback,
+    anchorUnparsed: anchor.unparsed,
     screenFail,
     screenFailReason,
     screenFailCategory,
@@ -634,8 +824,9 @@ function summarise(participants, today) {
   const overdueList = [];
   const dueList = [];
 
+  // Every block any arm can have, so the summary keeps a stable shape across scopes.
   const monitoringTotals = {};
-  for (const b of C.MONITORING_BLOCKS) {
+  for (const b of C.MONITORING_BLOCK_TEMPLATE) {
     monitoringTotals[b.key] = { label: b.label, notStarted: 0, inProgress: 0, complete: 0, visitsDone: 0, visitsExpected: 0 };
   }
 
@@ -701,12 +892,13 @@ function summarise(participants, today) {
       if (fu.state === 'overdue') {
         overdueList.push({
           id: p.id, arm: p.armLabel, site: p.site, visit: fu.label,
-          expected: fu.expected, windowEnd: fu.windowEnd, daysOut: fu.daysOut,
+          expected: fu.expected, windowStart: fu.windowStart, windowEnd: fu.windowEnd,
+          daysOut: fu.daysOut,
         });
       } else if (fu.state === 'due') {
         dueList.push({
           id: p.id, arm: p.armLabel, site: p.site, visit: fu.label,
-          expected: fu.expected, windowEnd: fu.windowEnd,
+          expected: fu.expected, windowStart: fu.windowStart, windowEnd: fu.windowEnd,
         });
       }
     }
@@ -719,6 +911,7 @@ function summarise(participants, today) {
       else t.notStarted += 1;
       t.visitsDone += block.done;
       if (block.started) t.visitsExpected += block.total;
+      t.dayLabels = block.days.map((d) => d.label);
     }
   }
 
@@ -767,57 +960,33 @@ function summarise(participants, today) {
 }
 
 /**
- * Resolve which site this deployment reports on. Returns null for an all-sites build.
- * Throws when the name is not a known site, so a typo in DASHBOARD_SITE shows up as a
- * clear error instead of an empty dashboard.
+ * @param siteFilter  When set, only participants resolved to that site are returned and
+ *   summarised. This is how a single-site deployment works: the filtering happens here,
+ *   server-side, so the browser never receives another site's participants at all —
+ *   rather than being handed everything and asked to show one site.
  */
-function resolveScope(requested) {
-  const wanted = requested === undefined ? C.SITE_SCOPE : requested;
-  if (!wanted) return null;
-  const match = Object.values(C.SITES).find((s) => normalise(s) === normalise(wanted));
-  if (!match) {
-    throw new Error(
-      `Unknown site "${wanted}". DASHBOARD_SITE must be one of: ${Object.values(C.SITES).join(', ')}.`
-    );
-  }
-  return match;
-}
-
-function build(rows, now = new Date(), siteScope) {
+function build(rows, now = new Date(), siteFilter = null) {
   const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const scope = resolveScope(siteScope);
-  const everyone = groupRecords(rows).map((r) => buildParticipant(r, today));
-
-  // Site filter. Site placement follows the all-sites dashboard exactly (Enrolment
-  // eCRF first, Data Access Group otherwise), so the counts here match that site's
-  // row on the main dashboard. Records that cannot be placed at any site are left
-  // out, but counted, so they can be followed up on the main dashboard.
-  const participants = scope ? everyone.filter((p) => p.site === scope) : everyone;
-  const unplaced = scope ? everyone.filter((p) => !p.site).length : 0;
-
+  let participants = groupRecords(rows).map((r) => buildParticipant(r, today));
+  if (siteFilter) participants = participants.filter((p) => p.site === siteFilter);
   participants.sort((a, b) => String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
-
-  const targets = scope
-    ? {
-        ...C.TARGETS,
-        totalSentinels: (C.TARGETS.bySite || {})[scope] || C.TARGETS.perSite,
-        bySite: { [scope]: (C.TARGETS.bySite || {})[scope] || C.TARGETS.perSite },
-      }
-    : C.TARGETS;
-
   return {
     generatedAt: now.toISOString(),
     asOf: toISO(today),
+    // Targets and thresholds travel with the payload so the browser can re-scope
+    // every view to a single site without another round trip.
     config: {
-      targets,
+      targets: C.TARGETS,
       rag: C.RAG,
-      sites: scope ? [scope] : Object.values(C.SITES),
-      siteScope: scope,
-      unplacedRecords: unplaced,
+      sites: Object.values(C.SITES),
+      // Reported on the page so the governance note can never drift from the code.
+      fieldCount: C.REDCAP_FIELDS.length,
+      apiAccess: 'export',
+      siteFilter,
     },
     summary: summarise(participants, today),
     participants,
   };
 }
 
-module.exports = { build, resolveScope, groupRecords, buildParticipant, summarise, parseDate, toISO };
+module.exports = { build, groupRecords, buildParticipant, summarise, parseDate, toISO };

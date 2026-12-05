@@ -7,11 +7,11 @@
  * Environment variables (set in Netlify → Site configuration → Environment variables):
  *   REDCAP_API_URL    e.g. https://redcap.uct.ac.za/api/
  *   REDCAP_API_TOKEN  the project token for the SENTINEL-01 project
+ *   SITE_FILTER       optional; when set to a site name (e.g. "Oudtshoorn") the
+ *                     response contains only that site's participants
  *   DASHBOARD_KEY     optional shared secret; when set, requests must send
  *                     ?key=... or an x-dashboard-key header
  *   CACHE_SECONDS     optional, default 300
- *   DASHBOARD_SITE    optional; overrides SITE_SCOPE in study-config.js
- *                     (default: Oudtshoorn)
  */
 
 const metrics = require('./metrics');
@@ -92,13 +92,6 @@ exports.handler = async (event) => {
     });
   }
 
-  // Fail fast on a misspelt DASHBOARD_SITE, before calling REDCap.
-  try {
-    metrics.resolveScope(process.env.DASHBOARD_SITE || undefined);
-  } catch (err) {
-    return json(500, { error: err.message });
-  }
-
   const force = event.queryStringParameters && event.queryStringParameters.refresh === '1';
   const now = Date.now();
   if (!force && cache.payload && now - cache.at < ttl) {
@@ -107,7 +100,9 @@ exports.handler = async (event) => {
 
   try {
     const rows = await fetchRecords(url, token);
-    const payload = metrics.build(rows, new Date(), process.env.DASHBOARD_SITE || undefined);
+    // SITE_FILTER locks this deployment to one site. Filtering happens here, so the
+    // browser is never sent another site's participants.
+    const payload = metrics.build(rows, new Date(), process.env.SITE_FILTER || null);
     payload.recordRows = rows.length;
     cache = { at: now, payload };
     return json(200, { ...payload, cached: false, cacheAgeSeconds: 0 });

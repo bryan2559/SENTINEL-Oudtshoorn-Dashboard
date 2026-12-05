@@ -1,8 +1,5 @@
 /**
- * SENTINEL-01 study configuration — OUDTSHOORN SITE DASHBOARD.
- *
- * This is a copy of the all-sites configuration with one addition: SITE_SCOPE,
- * which restricts every figure and every participant row to a single site.
+ * SENTINEL-01 study configuration.
  *
  * Everything here is derived from the REDCap project exports:
  *   - SENTINELStudy_Arms.csv
@@ -15,8 +12,8 @@
  */
 
 const ARMS = {
-  1: { key: 'sentinel', label: 'Asthmatic Sentinel', short: 'Sentinel' },
-  2: { key: 'household', label: 'Household Contact', short: 'Household' },
+  1: { key: 'sentinel', label: 'Sentinel Child Participants', short: 'Sentinel' },
+  2: { key: 'household', label: 'Household Child Participants', short: 'Household' },
 };
 
 const SITES = {
@@ -27,17 +24,6 @@ const SITES = {
   5: 'Klerksdorp',
   6: 'Potchefstroom',
 };
-
-/**
- * The one site this dashboard reports on.
- *
- * Filtering happens inside the Netlify function, after each participant has been
- * placed at a site, so records from other sites are never sent to the browser.
- * The DASHBOARD_SITE environment variable overrides this value, which lets the same
- * code be deployed again for another site without editing anything. It must match a
- * name in SITES above.
- */
-const SITE_SCOPE = 'Oudtshoorn';
 
 /**
  * Mapping from REDCap Data Access Group to site name.
@@ -65,12 +51,12 @@ const DAG_SITE_OVERRIDES = {
  */
 const TARGETS = {
   totalSentinels: 300,
-  perSite: 40,
+  perSite: 40,                    // default for any site not listed below
   studyStart: '2026-02-16',       // first site activation
-  deadline: '2026-10-31',         // recruitment target deadline
+  deadline: '2027-03-30',         // recruitment target deadline
   bySite: {
     'DIMAMO HDSS': 80,            // two protocol sites
-    'Masiphumelele': 40,
+    'Masiphumelele': 60,
     'Oudtshoorn': 40,
     'Ganyesa': 40,
     'Klerksdorp': 40,
@@ -191,14 +177,26 @@ const FOLLOW_UPS = {
  * remaining days are derived from it: D2-6 = D1+1..+5, D7 = D1+6, D8-13 = D1+7..+12,
  * D14 = D1+13. EWE blocks are weather-triggered and have no expected date at all.
  */
-const MONITORING_BLOCKS = [
+/**
+ * Intensive monitoring, derived from the instrument designations rather than assumed.
+ *
+ * The two arms are NOT the same shape. Sentinels run all five sub-visits of Season 1,
+ * Season 2 and the extreme-weather block. Household contacts have only D1 and D14 of
+ * Season 1 and Season 2, and no extreme-weather block at all: the other sub-events exist
+ * in the REDCap arm but carry no instruments, so they are not visits.
+ *
+ * Both the blocks and the days are therefore filtered against EVENT_FORMS at load time.
+ * Regenerating EVENT_FORMS from a fresh instrument-designations export is enough to keep
+ * this correct; nothing here needs editing by hand.
+ */
+const MONITORING_BLOCK_TEMPLATE = [
   { key: 's1', label: 'Season 1', prefix: 's1_2week_monitorin', triggered: false },
   { key: 's2', label: 'Season 2', prefix: 's2_2week_monitorin', triggered: false },
   { key: 'ewe', label: 'Extreme weather', prefix: 'ewe_2week_monitori', triggered: true },
 ];
 
 // suffix -> day index within the block, relative to D1
-const MONITORING_DAYS = [
+const MONITORING_DAY_TEMPLATE = [
   { suffix: '', label: 'D1', dayFromD1: 0, span: 1 },
   { suffix: 'b', label: 'D2-6', dayFromD1: 1, span: 5 },
   { suffix: 'c', label: 'D7', dayFromD1: 6, span: 1 },
@@ -206,9 +204,57 @@ const MONITORING_DAYS = [
   { suffix: 'e', label: 'D14', dayFromD1: 13, span: 1 },
 ];
 
+/** The sub-visits that actually exist for this block in this arm. */
+function monitoringDays(prefix, arm) {
+  return MONITORING_DAY_TEMPLATE.filter((d) => {
+    const forms = EVENT_FORMS[monitoringEventName(prefix, arm, d.suffix)];
+    return forms && forms.length > 0;
+  });
+}
+
+/** The monitoring blocks that exist for this arm, each with its real sub-visits. */
+function monitoringBlocks(arm) {
+  return MONITORING_BLOCK_TEMPLATE
+    .map((b) => ({ ...b, days: monitoringDays(b.prefix, arm) }))
+    .filter((b) => b.days.length > 0);
+}
+
 function monitoringEventName(prefix, arm, suffix) {
   return `${prefix}_arm_${arm}${suffix}`;
 }
+
+/**
+ * Anchor for the whole follow-up schedule: the enrolment date.
+ *
+ * The Enrolment eCRF has no clinical "date of enrolment" field — its only dates are
+ * `datecaptured14` ("Date Captured") and `qcdate14` ("QC Date"). By study decision the
+ * anchor is `datecaptured14`.
+ *
+ * Caveat worth knowing: `datecaptured14` is a plain TEXT field with no date validation,
+ * so it can hold anything a capturer typed. It is parsed leniently (see parseLooseDate
+ * in metrics.js) and, when it cannot be read or is blank, the fields below it are tried
+ * in order. Every participant records which field supplied their anchor, and the
+ * dashboard flags any that fell back.
+ */
+const ENROLMENT_ANCHOR_FIELDS = [
+  'datecaptured14', // Enrolment eCRF — Date Captured  (the study's chosen anchor)
+  'esdate',         // Eligibility assessment (Sentinel) — Date
+  'esdate_v2',      // Eligibility assessment (Household contact) — Date
+  'date13',         // Vital signs — Date
+  'date5',          // Specimen handling — Date
+  'medsdate',       // Medication use — Date
+];
+
+/** Friendly names for the anchor fields, for the dashboard's provenance note. */
+const ANCHOR_FIELD_LABELS = {
+  datecaptured14: 'Enrolment eCRF — Date Captured',
+  esdate: 'Eligibility Assessment — Date',
+  esdate_v2: 'Eligibility Assessment — Date',
+  date13: 'Vital Signs — Date',
+  date5: 'Specimen Handling — Date',
+  medsdate: 'Medication Use — Date',
+  screening: 'Screening date (last resort)',
+};
 
 /**
  * Date fields that mark "this visit actually happened", in priority order.
@@ -254,21 +300,21 @@ const EVENT_FORMS = {
   'followup_w38_arm_1': ['adverse_events', 'cae_assessment', 'medication_use', 'modified_acq67', 'participant_end_of_study_outcome', 'participant_study_visit_reminder_tracking', 'specimen_handling'],
   'followup_w42_arm_1': ['adverse_events', 'cae_assessment', 'medication_use', 'modified_acq67', 'participant_end_of_study_outcome', 'participant_study_visit_reminder_tracking', 'specimen_handling'],
   'followup_w46_arm_1': ['adverse_events', 'cae_assessment', 'medication_use', 'modified_acq67', 'participant_end_of_study_outcome', 'participant_study_visit_reminder_tracking', 'specimen_handling'],
-  'followup_w52_arm_1': ['adverse_events', 'cae_assessment', 'isaac_core_modules_1215_years', 'isaac_core_modules_611_years', 'medication_use', 'mini_paqlq_6_11_years', 'modified_acq67', 'participant_end_of_study_outcome', 'participant_study_visit_reminder_tracking', 'pulmonary_function_tests', 'specimen_handling', 'standard_paqlq_12_15_years_adapted', 'vital_signs'],
-  's1_2week_monitorin_arm_1': ['adverse_events', 'asthma_control_diary', 'cae_assessment', 'environmental_specimen_handling', 'household_characteristics_questionnaire_adapted', 'medication_use', 'modified_acq67', 'pulmonary_function_tests', 'pulmonary_function_tests_2', 'specimen_handling', 'vital_signs'],
-  's1_2week_monitorin_arm_1b': ['asthma_control_diary', 'cae_assessment', 'pulmonary_function_tests_2'],
-  's1_2week_monitorin_arm_1c': ['asthma_control_diary', 'cae_assessment', 'pulmonary_function_tests_2'],
-  's1_2week_monitorin_arm_1d': ['asthma_control_diary', 'cae_assessment', 'pulmonary_function_tests_2'],
+  'followup_w52_arm_1': ['adverse_events', 'cae_assessment', 'caregiver_questionnaire_on_child_health_adapted', 'isaac_core_modules_1215_years', 'isaac_core_modules_611_years', 'medication_use', 'mini_paqlq_6_11_years', 'modified_acq67', 'participant_end_of_study_outcome', 'participant_study_visit_reminder_tracking', 'pulmonary_function_tests', 'specimen_handling', 'standard_paqlq_12_15_years_adapted', 'vital_signs'],
+  's1_2week_monitorin_arm_1': ['adverse_events', 'cae_assessment', 'environmental_specimen_handling', 'household_characteristics_questionnaire_adapted', 'medication_use', 'modified_acq67', 'pulmonary_function_tests', 'specimen_handling', 'vital_signs'],
+  's1_2week_monitorin_arm_1b': ['cae_assessment'],
+  's1_2week_monitorin_arm_1c': ['cae_assessment'],
+  's1_2week_monitorin_arm_1d': ['cae_assessment'],
   's1_2week_monitorin_arm_1e': ['adverse_events', 'asthma_control_diary', 'cae_assessment', 'medication_use', 'mini_paqlq_6_11_years', 'modified_acq67', 'pulmonary_function_tests', 'pulmonary_function_tests_2', 'standard_paqlq_12_15_years_adapted', 'vital_signs'],
-  's2_2week_monitorin_arm_1': ['adverse_events', 'asthma_control_diary', 'cae_assessment', 'environmental_specimen_handling', 'household_characteristics_questionnaire_adapted', 'medication_use', 'modified_acq67', 'pulmonary_function_tests', 'pulmonary_function_tests_2', 'specimen_handling', 'vital_signs'],
-  's2_2week_monitorin_arm_1b': ['asthma_control_diary', 'cae_assessment', 'pulmonary_function_tests_2'],
-  's2_2week_monitorin_arm_1c': ['asthma_control_diary', 'cae_assessment', 'pulmonary_function_tests_2'],
-  's2_2week_monitorin_arm_1d': ['asthma_control_diary', 'cae_assessment', 'pulmonary_function_tests_2'],
+  's2_2week_monitorin_arm_1': ['adverse_events', 'cae_assessment', 'environmental_specimen_handling', 'household_characteristics_questionnaire_adapted', 'medication_use', 'modified_acq67', 'pulmonary_function_tests', 'specimen_handling', 'vital_signs'],
+  's2_2week_monitorin_arm_1b': ['cae_assessment'],
+  's2_2week_monitorin_arm_1c': ['cae_assessment'],
+  's2_2week_monitorin_arm_1d': ['cae_assessment'],
   's2_2week_monitorin_arm_1e': ['adverse_events', 'asthma_control_diary', 'cae_assessment', 'medication_use', 'mini_paqlq_6_11_years', 'modified_acq67', 'pulmonary_function_tests', 'pulmonary_function_tests_2', 'standard_paqlq_12_15_years_adapted', 'vital_signs'],
-  'ewe_2week_monitori_arm_1': ['asthma_control_diary', 'cae_assessment', 'environmental_specimen_handling', 'household_characteristics_questionnaire_adapted', 'pulmonary_function_tests_2', 'specimen_handling'],
-  'ewe_2week_monitori_arm_1b': ['asthma_control_diary', 'cae_assessment', 'environmental_specimen_handling', 'household_characteristics_questionnaire_adapted', 'pulmonary_function_tests_2', 'specimen_handling'],
-  'ewe_2week_monitori_arm_1c': ['asthma_control_diary', 'cae_assessment', 'environmental_specimen_handling', 'household_characteristics_questionnaire_adapted', 'pulmonary_function_tests_2', 'specimen_handling'],
-  'ewe_2week_monitori_arm_1d': ['asthma_control_diary', 'cae_assessment', 'environmental_specimen_handling', 'household_characteristics_questionnaire_adapted', 'pulmonary_function_tests_2', 'specimen_handling'],
+  'ewe_2week_monitori_arm_1': ['cae_assessment', 'environmental_specimen_handling', 'household_characteristics_questionnaire_adapted', 'specimen_handling'],
+  'ewe_2week_monitori_arm_1b': ['cae_assessment', 'environmental_specimen_handling', 'household_characteristics_questionnaire_adapted', 'specimen_handling'],
+  'ewe_2week_monitori_arm_1c': ['cae_assessment', 'environmental_specimen_handling', 'household_characteristics_questionnaire_adapted', 'specimen_handling'],
+  'ewe_2week_monitori_arm_1d': ['cae_assessment', 'environmental_specimen_handling', 'household_characteristics_questionnaire_adapted', 'specimen_handling'],
   'ewe_2week_monitori_arm_1e': ['asthma_control_diary', 'cae_assessment', 'environmental_specimen_handling', 'household_characteristics_questionnaire_adapted', 'pulmonary_function_tests_2', 'specimen_handling'],
   'unscheduled_visits_arm_1': ['adverse_events', 'asthma_control_diary', 'cae_assessment', 'environmental_specimen_handling', 'medication_use', 'modified_acq67', 'participant_end_of_study_outcome', 'participant_study_visit_reminder_tracking', 'pulmonary_function_tests', 'pulmonary_function_tests_2', 'specimen_handling', 'vital_signs'],
   'screening_arm_2': ['assessment_of_understanding', 'caregiver_genetic_consent_process', 'caregiver_main_consent_process', 'caregiver_questionnaire_on_child_health_adapted', 'child_participant_genetic_assent_process', 'child_participant_main_assent_process', 'clinical_tests', 'daily_activities_mapping_tool', 'demographics_of_child_participant', 'informed_consent_forms_nwu_2', 'informed_consent_forms_uct', 'informed_consent_forms_ul', 'isaac_core_modules_1215_years', 'isaac_core_modules_611_years', 'medical_and_medication_history', 'mini_paqlq_6_11_years', 'modified_acq67', 'overall_icf_process_qc', 'physical_examination', 'pulmonary_function_tests', 'social_history', 'standard_paqlq_12_15_years_adapted', 'vital_signs'],
@@ -325,6 +371,7 @@ const REDCAP_FIELDS = [
   'eqcalculation_v2',
   // enrolment
   'enrolled',
+  'datecaptured14',
   'hid',
   'site1',
   'reason',
@@ -470,7 +517,6 @@ const CONSENT_DECLINE_FIELDS = ['understandvoluntarilyjoin', 'adultconsentchild'
 module.exports = {
   ARMS,
   SITES,
-  SITE_SCOPE,
   DAG_SITE_OVERRIDES,
   TARGETS,
   RAG,
@@ -487,9 +533,13 @@ module.exports = {
   CONTACT_METHODS,
   CONTACT_OUTCOMES,
   ANCHOR_OFFSET,
+  ENROLMENT_ANCHOR_FIELDS,
+  ANCHOR_FIELD_LABELS,
   FOLLOW_UPS,
-  MONITORING_BLOCKS,
-  MONITORING_DAYS,
+  MONITORING_BLOCK_TEMPLATE,
+  MONITORING_DAY_TEMPLATE,
+  monitoringBlocks,
+  monitoringDays,
   monitoringEventName,
   VISIT_DATE_FIELDS,
   SCREENING_DATE_FIELDS,

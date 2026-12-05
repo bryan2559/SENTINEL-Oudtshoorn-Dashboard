@@ -2,8 +2,10 @@
   "name": "sentinel-oudtshoorn-dashboard",
   "version": "1.0.0",
   "private": true,
-  "description": "SENTINEL-01 recruitment and visit-tracking dashboard for the Oudtshoorn site, fed by the UCT REDCap API",
-  "engines": { "node": ">=20" },
+  "description": "SENTINEL-01 Oudtshoorn site dashboard, fed by the UCT REDCap API",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "node test-metrics.js",
     "dev": "netlify dev"

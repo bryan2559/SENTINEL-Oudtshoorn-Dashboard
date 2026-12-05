@@ -14,7 +14,14 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    X-Frame-Options        = "DENY"
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy        = "no-referrer"
-    Permissions-Policy     = "geolocation=(), camera=(), microphone=()"
+    # The dashboard is embedded inside REDCap via a descriptive field's
+    # "Embed media (video, website, etc.)" set to Inline, which renders it in an
+    # iframe. X-Frame-Options cannot express an allow-list, so framing is controlled
+    # by CSP frame-ancestors instead and X-Frame-Options is deliberately absent.
+    #
+    # EDIT THE HOST BELOW to match your REDCap instance exactly — scheme and hostname,
+    # no trailing slash, no path. Everything other than these origins is still refused.
+    Content-Security-Policy = "frame-ancestors 'self' https://redcap.uct.ac.za"
+    X-Content-Type-Options  = "nosniff"
+    Referrer-Policy         = "no-referrer"
+    Permissions-Policy      = "geolocation=(), camera=(), microphone=()"

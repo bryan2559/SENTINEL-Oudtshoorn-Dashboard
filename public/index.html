@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>SENTINEL-01 Oudtshoorn &mdash; Recruitment &amp; Visit Tracking</title>
+<title>SENTINEL-01 &mdash; Recruitment &amp; Visit Tracking</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -242,6 +242,8 @@
   .im-days .seg{height:9px;}
   .im-days .lab{font-size:9px; color:var(--muted); text-align:center;}
   .attn-table td.late{color:var(--critical); font-weight:700;}
+  .anchor-flag{color:var(--warning); font-weight:700; margin-left:3px; cursor:help;}
+  .cap code{background:var(--neutral-bg); padding:1px 4px; border-radius:3px; font-size:10.5px;}
   .foot{border-top:1px solid var(--border); margin-top:20px; padding-top:12px; color:var(--muted); font-size:10.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;}
   @media print{ .site-tabs,.tracker-tabs,button{display:none;} body{background:#fff;} .card{break-inside:avoid;} }
 
@@ -503,8 +505,12 @@
   .ev-ae{background:var(--neutral-bg); color:var(--navy-soft);}
   .ev-sae{background:var(--critical-bg); color:#a3302a;}
   .ev-cae{background:#e8eeff; color:#3b3a9c;}
+  .ev-cae-unconf{background:var(--neutral-bg); color:var(--muted); border:1px dashed var(--border);}
+  .ev-flagged{background:var(--warning-bg); color:#8a6410; border:1px dashed #d9b765;}
   .num.flagged{color:var(--critical); font-weight:700;}
   .evcell{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--text-secondary); white-space:nowrap;}
+  .evcell .inst{margin-left:5px; padding:1px 4px; border-radius:3px; background:var(--neutral-bg);
+    color:var(--navy-soft); font-size:9.5px; font-weight:700;}
   .detail-table td{vertical-align:top;}
 
   /* ---- bars, meters, intensive ---- */
@@ -548,6 +554,34 @@
   .foot{font-size:11px;}
   ::selection{background:#cfe0f7;}
 
+  /* ---- cumulative recruitment chart ---- */
+  .chart-wrap{width:100%; overflow:hidden;}
+  .accrual-svg{width:100%; height:auto; display:block;}
+  .fu-legend .sw.dash{background:transparent; border-top:2px dashed var(--text-secondary); height:0; width:14px;}
+  .fu-legend .li b.mono{font-family:'IBM Plex Mono',monospace; color:var(--text-secondary); font-weight:500; margin-left:3px;}
+  .chart-table{margin-top:12px;}
+  .chart-table summary{cursor:pointer; font-size:11.5px; color:var(--navy-soft); user-select:none;}
+  .chart-table summary:hover{text-decoration:underline;}
+  .site-locked{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:9px 0 12px;
+    font-size:15px; font-weight:700; color:var(--navy); border-bottom:2px solid var(--border); margin-bottom:18px;}
+  .site-locked .lock-label{font-size:9.5px; font-weight:700; letter-spacing:.6px; text-transform:uppercase;
+    color:var(--muted); background:var(--neutral-bg); padding:2px 8px; border-radius:3px;}
+  .site-locked .lock-note{font-size:11.5px; font-weight:400; color:var(--text-secondary);}
+  @media (max-width:760px){ .accrual-svg{min-width:680px;} .chart-wrap{overflow-x:auto;} }
+
+  /* ---- data governance note ---- */
+  .card.gov{background:var(--card-alt);}
+  .gov-head{display:flex; align-items:center; gap:10px; margin-bottom:12px;
+    border-bottom:1px solid var(--border); padding-bottom:9px;}
+  .gov-head h3{margin:0; font-size:12.5px; font-weight:700; letter-spacing:.5px;
+    text-transform:uppercase; color:var(--navy);}
+  .gov-badge{font-size:9.5px; font-weight:700; letter-spacing:.5px; text-transform:uppercase;
+    padding:2px 8px; border-radius:3px; background:var(--good-bg); color:#0a6b3c;}
+  .gov-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px 20px;}
+  .gov-t{font-size:11.5px; font-weight:700; color:var(--text-primary); margin-bottom:3px;}
+  .gov-d{font-size:11.5px; color:var(--text-secondary); line-height:1.55;}
+  .gov-d b{color:var(--text-primary);}
+
 </style>
 </head>
 <body>
@@ -557,9 +591,9 @@
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="eyebrow">SENTINEL-01 &middot; UCT Lung Institute AIU &middot; <span id="siteName">Oudtshoorn</span> site</div>
-      <h1><span id="siteTitle">Oudtshoorn</span> &mdash; Recruitment &amp; Visit Tracking</h1>
-      <div class="subtitle">Live from REDCap &middot; this site only &middot; screening, enrolment, scheduled follow-up and intensive monitoring</div>
+      <div class="eyebrow">SENTINEL-01 &middot; UCT Lung Institute AIU</div>
+      <h1>Recruitment &amp; Visit Tracking</h1>
+      <div class="subtitle">Live from REDCap &middot; screening, enrolment, scheduled follow-up and intensive monitoring</div>
       <div class="meta" id="status">Loading&hellip;</div>
     </div>
     <div class="hdr-actions">
@@ -580,6 +614,7 @@
     <div class="site-tabs" id="siteTabs"></div>
     <div id="topPanel"></div>
     <div id="bySite"></div>
+    <div class="card" id="accrual"></div>
     <div class="card" id="attention"></div>
     <div class="card" id="followUp"></div>
     <div class="card" id="whyLeave"></div>
@@ -587,16 +622,14 @@
     <div class="card" id="intensive"></div>
     <div class="card" id="ecrf"></div>
     <div class="card" id="tracker"></div>
+    <div class="card gov" id="governance"></div>
     <footer class="foot" id="foot"></footer>
   </div>
 </div>
 
 <script>
 /* =====================================================================
-   SENTINEL-01 — Recruitment & Visit Tracking — OUDTSHOORN SITE
-   Single-site build of the all-sites dashboard. The Netlify function filters
-   the data to one site before it leaves the server; this page is locked to
-   that site and never shows the site tabs or the by-site table.
+   SENTINEL-01 — Recruitment & Visit Tracking
    Live build. Layout follows the agreed mock-up; all figures come from the
    REDCap API via /api/data. Every view is computed client-side from the
    participant array, so the site tabs re-scope everything without a refetch.
@@ -616,11 +649,8 @@ const VSTATUS = {
   upcoming: { colour: '#e6e5e0', label: 'Not yet due' },
 };
 
-/* Fallback only — the site name normally comes from the server (config.siteScope). */
-const SITE_SCOPE = 'Oudtshoorn';
-
 let DATA = null;
-let currentSite = SITE_SCOPE;
+let currentSite = 'all';
 let trackerArm = 'sentinel';
 let trackerQuery = '';
 let trackerStatus = 'all';
@@ -672,12 +702,21 @@ function targetFor(site) {
 /* ---------------------------------------------------------------- load */
 async function load(force) {
   try {
-    const res = await fetch('/api/data' + (force ? '?refresh=1' : ''), { headers: { accept: 'application/json' } });
+    // When DASHBOARD_KEY is set, the page is opened as ...?key=XYZ and must pass that
+    // key through to the data endpoint, which is guarded separately. Without this the
+    // page would load and then show "Not authorised" on its own API call.
+    const pageKey = new URLSearchParams(location.search).get('key');
+    const params = new URLSearchParams();
+    if (force) params.set('refresh', '1');
+    if (pageKey) params.set('key', pageKey);
+    const qs = params.toString();
+    const res = await fetch('/api/data' + (qs ? '?' + qs : ''), { headers: { accept: 'application/json' } });
     const body = await res.json();
     if (!res.ok) throw new Error(body.error || 'Request failed with status ' + res.status);
     DATA = body;
-    restoreApp();
-    applyScope();
+    // A single-site deployment arrives already filtered; lock the scope to it so no
+    // control can ask for data the payload does not contain.
+    if (DATA.config && DATA.config.siteFilter) currentSite = DATA.config.siteFilter;
     render();
   } catch (err) {
     renderSetup(err.message);
@@ -685,16 +724,6 @@ async function load(force) {
 }
 
 /* -------------------------------------------------------------- render */
-function applyScope() {
-  const site = (DATA.config && DATA.config.siteScope) || SITE_SCOPE;
-  currentSite = site;
-  // Belt and braces: the server has already filtered, but never render another site's rows.
-  DATA.participants = (DATA.participants || []).filter((p) => p.site === site);
-  EL('siteName').textContent = site;
-  EL('siteTitle').textContent = site;
-  document.title = `SENTINEL-01 ${site} — Recruitment & Visit Tracking`;
-}
-
 function render() {
   const overdueCount = scoped().reduce(
     (a, p) => a + p.followUps.filter((f) => f.state === 'overdue').length, 0
@@ -717,6 +746,7 @@ function render() {
   renderTabs();
   renderTopPanel();
   renderBySite();
+  renderAccrual();
   renderAttention();
   renderFollowUp();
   renderWhyLeave();
@@ -725,22 +755,68 @@ function render() {
   renderEcrf();
   renderTracker();
 
+  renderGovernance();
+
   EL('foot').innerHTML =
-    `<span>Generated ${esc(DATA.generatedAt)} · ${esc(currentSite)} only${DATA.recordRows ? ' · ' + DATA.recordRows + ' REDCap rows read across the project' : ''}</span>` +
-    (DATA.config && DATA.config.unplacedRecords
-      ? `<span>${DATA.config.unplacedRecords} record${DATA.config.unplacedRecords > 1 ? 's have' : ' has'} no site recorded and no data access group, so could not be counted here. Check them on the all-sites dashboard.</span>`
-      : '') +
+    `<span>Generated ${esc(DATA.generatedAt)}${DATA.recordRows ? ' · ' + DATA.recordRows + ' REDCap rows' : ''}</span>` +
     '<span>Follow-up windows from the REDCap event schedule · monitoring blocks anchored on each recorded D1</span>';
+}
+
+/* ------------------------------------------------------- data governance */
+function renderGovernance() {
+  const cfg = DATA.config || {};
+  const n = cfg.fieldCount;
+
+  EL('governance').innerHTML = `
+    <div class="gov-head">
+      <span class="gov-badge">Read-only</span>
+      <h3>How this dashboard uses study data</h3>
+    </div>
+    <div class="gov-grid">
+      <div class="gov-item">
+        <div class="gov-t">REDCap access is export-only</div>
+        <div class="gov-d">The API token requires <b>API Export</b> rights alone. Every request is a
+          record export; the code contains no import, update or delete call, so the dashboard
+          cannot alter anything in REDCap.</div>
+      </div>
+      <div class="gov-item">
+        <div class="gov-t">A restricted field list</div>
+        <div class="gov-d">${n ? `<b>${n}</b> of the project's 2,276 fields are requested` : 'Only a named list of fields is requested'} —
+          an explicit allow-list, not a full export. <b>No field flagged as an identifier</b> in the
+          project data dictionary is among them: no names, dates of birth, addresses, telephone
+          numbers or GPS coordinates are retrieved.</div>
+      </div>
+      <div class="gov-item">
+        <div class="gov-t">The token never reaches the browser</div>
+        <div class="gov-d">It is held as an environment variable in the Netlify function. The browser
+          calls only this site's own endpoint and receives aggregate counts plus a participant table
+          with identifiers already removed.</div>
+      </div>
+      <div class="gov-item">
+        <div class="gov-t">What is shown, and to whom</div>
+        <div class="gov-d">Pages display participant <b>record IDs</b>, site, arm, visit dates and
+          status — pseudonymous, but participant-level. Who can open this page is governed by the
+          hosting access settings, not by REDCap user rights.</div>
+      </div>
+    </div>`;
 }
 
 /* ---------------------------------------------------------------- tabs */
 function renderTabs() {
-  const n = DATA.participants.filter((p) => p.arm === 1 && p.enrolled).length;
-  EL('siteTabs').innerHTML =
-    `<span class="site-tab active" title="This dashboard is restricted to one site">${esc(currentSite)} <span class="n">${n}</span></span>`;
+  const locked = DATA.config && DATA.config.siteFilter;
+  if (locked) {
+    EL('siteTabs').innerHTML =
+      `<div class="site-locked"><span class="lock-label">Site</span>${esc(locked)}
+        <span class="lock-note">This dashboard shows ${esc(locked)} only. Other sites are not included in the data it receives.</span></div>`;
+    return;
+  }
+  const sites = siteList();
+  const count = (name) => DATA.participants.filter((p) => p.arm === 1 && (name === 'all' || p.site === name) && p.enrolled).length;
+  const tab = (id, label) =>
+    `<button class="site-tab ${currentSite === id ? 'active' : ''}" onclick="setSite('${esc(id).replace(/'/g, "\\'")}')">${esc(label)} <span class="n">${count(id)}</span></button>`;
+  EL('siteTabs').innerHTML = tab('all', 'All sites') + sites.map((s) => tab(s, s)).join('');
 }
-// Site is fixed on this dashboard; kept so any leftover site links do nothing harmful.
-function setSite() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function setSite(id) { currentSite = id; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
 /* ----------------------------------------------------------- top panel */
 function renderTopPanel() {
@@ -924,13 +1000,238 @@ function renderBySite() {
   </div>`;
 }
 
+/* ------------------------------------------------- cumulative recruitment */
+let accrualView = 'site';
+function setAccrualView(v) { accrualView = v; renderAccrual(); }
+
+/** Categorical palette, validated for colour-vision deficiency on a white surface
+ *  (adjacent-pair CVD dE 11.8, normal-vision dE 20.5). Hues are assigned to sites in
+ *  fixed alphabetical order so a site keeps its colour as the roster changes. */
+const SITE_HUES = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17'];
+
+function accrualData() {
+  const cfg = (DATA.config && DATA.config.targets) || {};
+  const start = new Date(cfg.studyStart || DATA.asOf);
+  const end = new Date(cfg.deadline || DATA.asOf);
+  const today = new Date(DATA.asOf);
+
+  const bySite = new Map();
+  DATA.participants
+    .filter((p) => p.arm === 1 && p.enrolled && p.enrolmentDate)
+    .forEach((p) => {
+      const site = p.site || 'Unassigned';
+      if (!bySite.has(site)) bySite.set(site, []);
+      bySite.get(site).push(p.enrolmentDate);
+    });
+
+  const names = [...bySite.keys()].sort();
+  const series = names.map((name, i) => {
+    const dates = bySite.get(name).sort();
+    return {
+      name, dates,
+      colour: SITE_HUES[i % SITE_HUES.length],
+      total: dates.length,
+      target: targetFor(name),
+    };
+  });
+
+  const allDates = [...new Set(series.flatMap((s) => s.dates))].sort();
+  return { start, end, today, series, allDates, cfg };
+}
+
+/** Cumulative count on or before a given ISO date. */
+function cumAt(dates, iso) {
+  let lo = 0; let hi = dates.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (dates[mid] <= iso) lo = mid + 1; else hi = mid; }
+  return lo;
+}
+
+function renderAccrual() {
+  const host = EL('accrual');
+  const locked = (DATA.config && DATA.config.siteFilter) || null;
+  if (currentSite !== 'all' && !locked) { host.innerHTML = ''; return; }
+
+  const { start, end, today, series, allDates, cfg } = accrualData();
+  if (locked) accrualView = 'total';
+  if (!series.length || !allDates.length) {
+    host.innerHTML = `<div class="section-head"><h2>Cumulative sentinel recruitment</h2></div>
+      <div class="attn-empty">No sentinel enrolments recorded yet.</div>`;
+    return;
+  }
+
+  const W = 920; const H = 400;
+  const M = { t: 16, r: 150, b: 46, l: 52 };
+  const iw = W - M.l - M.r; const ih = H - M.t - M.b;
+
+  // Each view is scaled to what it shows. "Study total" spans the whole recruitment
+  // window so the protocol-pace line is visible end to end; "By site" spans the data,
+  // because per-site targets differ and there is no single pace line to reach.
+  const firstISO = allDates[0];
+  const t0 = accrualView === 'total' ? start.getTime()
+    : Math.min(new Date(firstISO).getTime(), today.getTime()) - 10 * 864e5;
+  const t1 = accrualView === 'total' ? end.getTime() : today.getTime() + 4 * 864e5;
+  const x = (d) => M.l + ((new Date(d).getTime() - t0) / (t1 - t0)) * iw;
+
+  // Locked to one site, the pace line runs to that site's own target, not the study's.
+  const totalTarget = locked
+    ? targetFor(locked)
+    : (cfg.totalSentinels || series.reduce((a, s) => a + s.target, 0));
+  const grandTotal = series.reduce((a, s) => a + s.total, 0);
+
+  // In "By site" the axis follows the data with a little headroom: scaling every site
+  // to the largest target (80) would squash all six lines into the bottom of the frame,
+  // and each site's target already travels with its end label and the table.
+  const siteMax = Math.max(...series.map((s) => s.total));
+  const yMax = accrualView === 'total'
+    ? Math.max(totalTarget, grandTotal)
+    : Math.max(siteMax * 1.15, 4);
+  const niceMax = Math.ceil(yMax / 5) * 5 || 5;
+  const y = (v) => M.t + ih - (v / niceMax) * ih;
+
+  // ---- axes
+  const yTicks = [];
+  const stepY = niceMax <= 20 ? 5 : niceMax <= 60 ? 10 : niceMax <= 150 ? 25 : 50;
+  for (let v = 0; v <= niceMax; v += stepY) yTicks.push(v);
+
+  const xTicks = [];
+  const axisStart = new Date(t0);
+  const cur = new Date(Date.UTC(axisStart.getUTCFullYear(), axisStart.getUTCMonth(), 1));
+  while (cur.getTime() <= t1) {
+    if (cur.getTime() >= t0) xTicks.push(new Date(cur));
+    cur.setUTCMonth(cur.getUTCMonth() + (t1 - t0 > 400 * 864e5 ? 2 : 1));
+    if (xTicks.length > 14) break;
+  }
+
+  const grid = yTicks.map((v) =>
+    `<line x1="${M.l}" y1="${y(v).toFixed(1)}" x2="${M.l + iw}" y2="${y(v).toFixed(1)}"
+      stroke="var(--grid)" stroke-width="1"/>`).join('')
+    + yTicks.map((v) =>
+      `<text x="${M.l - 9}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end"
+        font-size="11" fill="var(--muted)" font-family="'IBM Plex Mono',monospace">${v}</text>`).join('')
+    + xTicks.map((d) => {
+      const px = x(d.toISOString().slice(0, 10));
+      const lab = d.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
+      return `<text x="${px.toFixed(1)}" y="${M.t + ih + 20}" text-anchor="middle"
+        font-size="11" fill="var(--muted)">${lab}</text>`;
+    }).join('');
+
+  // ---- today marker
+  const todayISO = DATA.asOf;
+  const tx = x(todayISO);
+  const todayMark = (tx >= M.l && tx <= M.l + iw)
+    ? `<line x1="${tx.toFixed(1)}" y1="${M.t}" x2="${tx.toFixed(1)}" y2="${M.t + ih}"
+         stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="2 3" opacity=".55"/>
+       <text x="${(tx + 4).toFixed(1)}" y="${M.t + 11}" font-size="10" fill="var(--text-secondary)">today</text>`
+    : '';
+
+  /** Step path: a cumulative count holds until the next enrolment, then jumps. */
+  const stepPath = (dates, upto) => {
+    let d = `M ${Math.max(M.l, x(dates[0] || upto)).toFixed(1)} ${y(0).toFixed(1)}`;
+    d = `M ${M.l.toFixed(1)} ${y(0).toFixed(1)}`;
+    let n = 0;
+    dates.forEach((iso) => {
+      const px = x(iso);
+      d += ` L ${px.toFixed(1)} ${y(n).toFixed(1)}`;
+      n += 1;
+      d += ` L ${px.toFixed(1)} ${y(n).toFixed(1)}`;
+    });
+    d += ` L ${x(upto).toFixed(1)} ${y(n).toFixed(1)}`;
+    return d;
+  };
+
+  let marks = '';
+  let legend = '';
+  let endLabels = '';
+
+  if (accrualView === 'total') {
+    // Protocol pace: a straight line from study start at 0 to the deadline at target.
+    marks += `<line x1="${x(cfg.studyStart).toFixed(1)}" y1="${y(0).toFixed(1)}"
+      x2="${x(cfg.deadline).toFixed(1)}" y2="${y(totalTarget).toFixed(1)}"
+      stroke="var(--text-secondary)" stroke-width="2" stroke-dasharray="6 5" opacity=".65"/>`;
+    marks += `<path d="${stepPath(allDates, todayISO)}" fill="none" stroke="${SITE_HUES[0]}"
+      stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    endLabels = `<text x="${(x(todayISO) + 8).toFixed(1)}" y="${(y(grandTotal) + 4).toFixed(1)}"
+      font-size="12" font-weight="600" fill="var(--text-primary)">${grandTotal} / ${totalTarget}</text>`;
+    legend = `<span class="li"><span class="sw" style="background:${SITE_HUES[0]}"></span>Enrolled to date</span>
+      <span class="li"><span class="sw dash"></span>Protocol pace to ${totalTarget} by ${esc(cfg.deadline)}</span>`;
+  } else {
+    series.forEach((s) => {
+      marks += `<path d="${stepPath(s.dates, todayISO)}" fill="none" stroke="${s.colour}"
+        stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    });
+    // Direct labels at the line ends. These are required, not decorative: four of the
+    // six hues sit below 3:1 contrast on white, so identity must not rest on colour.
+    const placed = [];
+    [...series].sort((a, b) => b.total - a.total).forEach((s) => {
+      let ly = y(s.total);
+      while (placed.some((p) => Math.abs(p - ly) < 13)) ly += 13;
+      placed.push(ly);
+      endLabels += `<text x="${(x(todayISO) + 8).toFixed(1)}" y="${(ly + 4).toFixed(1)}"
+        font-size="11" fill="var(--text-primary)">${esc(s.name)}
+        <tspan font-family="'IBM Plex Mono',monospace" fill="var(--text-secondary)">${s.total}/${s.target}</tspan></text>`;
+    });
+    legend = series.map((s) =>
+      `<span class="li"><span class="sw" style="background:${s.colour}"></span>${esc(s.name)}
+        <b class="mono">${s.total}/${s.target}</b></span>`).join('');
+  }
+
+  const pctTarget = pct(grandTotal, totalTarget);
+
+  host.innerHTML = `
+    <div class="section-head"><h2>Cumulative sentinel recruitment</h2>
+      <span class="muted-cell">${grandTotal} of ${totalTarget} enrolled · ${pctTarget}% of target</span></div>
+    <div class="cap">Each step is one enrolment, dated by the Enrolment eCRF Date Captured. Sentinel arm only.
+      ${locked
+        ? `The dashed line is the pace needed to reach this site's target of ${totalTarget} by ${esc(cfg.deadline)}.`
+        : 'Per-site targets differ (DIMAMO HDSS 80, Masiphumelele 60, the rest 40), so the protocol-pace line is shown against the study total rather than per site.'}</div>
+    ${locked ? '' : `<div class="tracker-tabs" style="margin-bottom:12px">
+      <button class="tt-btn ${accrualView === 'site' ? 'active' : ''}" onclick="setAccrualView('site')">By site</button>
+      <button class="tt-btn ${accrualView === 'total' ? 'active' : ''}" onclick="setAccrualView('total')">Study total</button>
+    </div>`}
+    <div class="chart-wrap">
+      <svg viewBox="0 0 ${W} ${H}" class="accrual-svg" role="img"
+           aria-label="Cumulative sentinel recruitment over time by site">
+        ${grid}
+        ${todayMark}
+        ${marks}
+        ${endLabels}
+        <line x1="${M.l}" y1="${M.t + ih}" x2="${M.l + iw}" y2="${M.t + ih}" stroke="var(--border)" stroke-width="1"/>
+        <text x="14" y="${M.t + ih / 2}" font-size="11" fill="var(--muted)"
+          transform="rotate(-90 14 ${M.t + ih / 2})" text-anchor="middle">Cumulative enrolled</text>
+      </svg>
+    </div>
+    <div class="fu-legend">${legend}</div>
+    <details class="chart-table"><summary>Show as a table</summary>
+      <div class="table-scroll" style="margin-top:10px"><table>
+        <thead><tr><th>Site</th><th class="num">Enrolled</th><th class="num">Target</th>
+          <th class="num">% of target</th><th>First</th><th>Most recent</th></tr></thead>
+        <tbody>${series.map((s) => `<tr>
+          <td>${esc(s.name)}</td>
+          <td class="num">${s.total}</td>
+          <td class="num">${s.target}</td>
+          <td class="num">${pct(s.total, s.target)}%</td>
+          <td class="nowrap">${esc(s.dates[0] || '—')}</td>
+          <td class="nowrap">${esc(s.dates[s.dates.length - 1] || '—')}</td>
+        </tr>`).join('')}
+        <tr class="total-row"><td>All sites</td><td class="num">${grandTotal}</td>
+          <td class="num">${totalTarget}</td><td class="num">${pctTarget}%</td>
+          <td class="nowrap">${esc(allDates[0])}</td><td class="nowrap">${esc(allDates[allDates.length - 1])}</td></tr>
+        </tbody></table></div>
+    </details>`;
+}
+
 /* --------------------------------------------------- visits needing action */
 function renderAttention() {
   const rows = [];
   scoped().forEach((p) => {
     p.followUps.forEach((f) => {
       if (f.state === 'overdue' || f.state === 'due') {
-        rows.push({ id: p.id, arm: p.armLabel, site: p.site, visit: f.label, windowEnd: f.windowEnd, daysOut: f.daysOut, state: f.state });
+        rows.push({
+          id: p.id, arm: p.armLabel, site: p.site, visit: f.label,
+          expected: f.expected, windowStart: f.windowStart, windowEnd: f.windowEnd,
+          daysOut: f.daysOut, state: f.state,
+          anchorFallback: p.anchorFallback, anchorLabel: p.anchorLabel,
+        });
       }
     });
   });
@@ -940,17 +1241,27 @@ function renderAttention() {
   EL('attention').innerHTML = `
     <div class="section-head"><h2>Visits needing attention</h2>
       <span class="muted-cell">${overdue} overdue · ${rows.length - overdue} in window</span></div>
-    <div class="cap">Overdue means the visit window has closed with nothing captured. In-window visits are still actionable today.</div>
-    ${rows.length ? `<div class="table-scroll" style="max-height:300px; overflow:auto"><table class="attn-table">
-      <thead><tr><th>Participant</th><th>Arm</th>${currentSite === 'all' ? '<th>Site</th>' : ''}<th>Visit</th><th>Window closed</th><th class="num">Days past</th></tr></thead>
+    <div class="cap">Expected dates come from each event's <code>day_offset</code> in REDCap, counted from the
+      Enrolment eCRF <b>Date Captured</b>; the window is that date &plusmn; the event's <code>offset_min</code> /
+      <code>offset_max</code>. Overdue means the window has closed with nothing captured; the closing date itself
+      still counts as in-window.</div>
+    ${rows.length ? `<div class="table-scroll" style="max-height:340px; overflow:auto"><table class="attn-table">
+      <thead><tr>
+        <th>Participant</th><th>Arm</th>${currentSite === 'all' ? '<th>Site</th>' : ''}
+        <th>Visit</th><th class="nowrap">Expected</th><th class="nowrap">Window opens</th>
+        <th class="nowrap">Window closes</th><th class="num">Days past</th>
+      </tr></thead>
       <tbody>${rows.slice(0, 250).map((r) => `<tr>
-        <td class="idcell">${esc(r.id)}</td>
+        <td class="idcell">${esc(r.id)}${r.anchorFallback ? `<span class="anchor-flag" title="Enrolment anchored on ${esc(r.anchorLabel || 'a fallback field')} because Date Captured was blank or unreadable">*</span>` : ''}</td>
         <td>${esc(r.arm)}</td>
         ${currentSite === 'all' ? `<td>${esc(r.site || '—')}</td>` : ''}
         <td>${esc(r.visit)}</td>
-        <td>${esc(r.windowEnd)}</td>
+        <td class="nowrap">${esc(r.expected || '—')}</td>
+        <td class="nowrap muted-cell">${esc(r.windowStart || '—')}</td>
+        <td class="nowrap ${r.state === 'overdue' ? 'late' : ''}">${esc(r.windowEnd || '—')}</td>
         <td class="num ${r.state === 'overdue' ? 'late' : ''}">${r.state === 'overdue' ? '+' + r.daysOut : 'in window'}</td>
-      </tr>`).join('')}</tbody></table></div>`
+      </tr>`).join('')}</tbody></table></div>
+      ${rows.some((r) => r.anchorFallback) ? '<div class="cap" style="margin:8px 0 0">* Enrolment date taken from a fallback field because the Enrolment eCRF Date Captured was blank or could not be read. Hover the marker for which field was used.</div>' : ''}`
       : '<div class="attn-empty">No visits are overdue or open at this scope.</div>'}`;
 }
 
@@ -1130,7 +1441,8 @@ function safetyRows() {
       rows.push({
         id: p.id, site: p.site || '—', arm: p.armLabel, armNum: p.arm,
         type: e.type, event: e.event, term: e.term, start: e.start || '',
-        details: e.details, severity: e.severity, outcome: e.outcome,
+        details: e.details, severity: e.severity, outcome: e.outcome, instance: e.instance,
+        confirmed: e.confirmed, gateNo: e.gateNo,
       });
     });
   });
@@ -1140,7 +1452,12 @@ function safetyRows() {
 function renderSafety() {
   const all = safetyRows();
   const rows = all
-    .filter((r) => safetyType === 'all' || r.type.toLowerCase() === safetyType)
+    .filter((r) => {
+      if (safetyType === 'all') return true;
+      if (safetyType === 'flagged') return r.gateNo;
+      if (r.gateNo) return false;
+      return r.type.toLowerCase() === safetyType;
+    })
     .sort((a, b) => {
       const k = safetySort.key;
       const va = String(a[k] ?? ''); const vb = String(b[k] ?? '');
@@ -1156,15 +1473,19 @@ function renderSafety() {
     const ev = list.flatMap((p) => p.safetyEvents || []);
     return {
       site, enrolled,
-      ae: ev.filter((e) => e.type === 'AE').length,
-      sae: ev.filter((e) => e.type === 'SAE').length,
+      ae: ev.filter((e) => e.type === 'AE' && !e.gateNo).length,
+      sae: ev.filter((e) => e.type === 'SAE' && !e.gateNo).length,
       cae: ev.filter((e) => e.type === 'CAE' && e.confirmed).length,
+      caeAll: ev.filter((e) => e.type === 'CAE').length,
     };
-  }).filter((r) => r.enrolled > 0 || r.ae > 0 || r.cae > 0);
+  }).filter((r) => r.enrolled > 0 || r.ae > 0 || r.caeAll > 0);
+
+  const flagged = all.filter((r) => r.gateNo).length;
 
   const tot = summary.reduce((a, r) => ({
-    enrolled: a.enrolled + r.enrolled, ae: a.ae + r.ae, sae: a.sae + r.sae, cae: a.cae + r.cae,
-  }), { enrolled: 0, ae: 0, sae: 0, cae: 0 });
+    enrolled: a.enrolled + r.enrolled, ae: a.ae + r.ae, sae: a.sae + r.sae,
+    cae: a.cae + r.cae, caeAll: a.caeAll + r.caeAll,
+  }), { enrolled: 0, ae: 0, sae: 0, cae: 0, caeAll: 0 });
 
   const th = (key, label, cls) => {
     const active = safetySort.key === key;
@@ -1172,20 +1493,33 @@ function renderSafety() {
     return `<th class="sortable ${cls || ''} ${active ? 'sorted' : ''}" onclick="setSafetySort('${key}')">${esc(label)} <span class="sort-arrow">${arrow}</span></th>`;
   };
 
-  const typeChip = (t) => `<span class="ev-chip ev-${t.toLowerCase()}">${t}</span>`;
+  const typeChip = (r) => r.gateNo
+    ? `<span class="ev-chip ev-flagged" title="Contradicts its own eCRF: &quot;Did any Adverse Events occur?&quot; is answered No on ${esc(r.event)}. Not counted in the AE or SAE totals.">${esc(r.type)}&#9888;</span>`
+    : (r.type === 'CAE' && !r.confirmed)
+    ? '<span class="ev-chip ev-cae-unconf" title="Assessed but did not meet the protocol definition — not counted in the confirmed CAE column">CAE?</span>'
+    : `<span class="ev-chip ev-${r.type.toLowerCase()}">${r.type}</span>`;
 
   EL('safety').innerHTML = `
     <div class="section-head"><h2>Safety events</h2>
-      <span class="muted-cell">${tot.ae} AE${tot.ae === 1 ? '' : 's'} · ${tot.sae} SAE${tot.sae === 1 ? '' : 's'} · ${tot.cae} CAE${tot.cae === 1 ? '' : 's'}</span></div>
+      <span class="muted-cell">${tot.ae} AE${tot.ae === 1 ? '' : 's'} · ${tot.sae} SAE${tot.sae === 1 ? '' : 's'} · ${tot.cae} confirmed CAE${tot.cae === 1 ? '' : 's'}${tot.caeAll > tot.cae ? ` of ${tot.caeAll} assessed` : ''}${flagged ? ` · ${flagged} flagged` : ''}</span></div>
     <div class="cap">Adverse events come from the five log slots on the Adverse Events eCRF; clinical asthma
-      exacerbations from the CAE Assessment, counted where the exacerbation met the protocol definition.
+      exacerbations from the CAE Assessment. The <b>CAEs confirmed</b> column counts only
+      exacerbations that met the protocol definition; episodes assessed but recorded as
+      suspected-not-confirmed or unclear are marked <span class="ev-chip ev-cae-unconf">CAE?</span> in the
+      detail table and are not in that column, which is why the CAE tab can list more rows than that column
+      counts.
       AEs, SAEs and CAEs are counted as three separate categories — an event flagged serious appears under
-      SAEs only and is not also included in the AE total.</div>
+      SAEs only and is not also included in the AE total.
+      ${flagged ? `<b>${flagged} log ${flagged === 1 ? 'entry contradicts its' : 'entries contradict their'} own eCRF</b>: the Adverse Events form holds
+      a term or start date while "Did any Adverse Events occur?" is answered <b>No</b> on the same event.
+      Those rows appear under <b>Flagged</b> and are excluded from the AE and SAE totals, since the gate
+      question is the form's own statement of whether an event occurred. They are shown rather than dropped
+      so the discrepancy can be resolved in REDCap.` : ''}</div>
 
     <div class="table-scroll"><table class="summary-table">
       <thead><tr>
         <th>Site</th><th class="num">Enrolled n</th><th class="num">AEs total</th>
-        <th class="num">SAEs</th><th class="num">CAEs</th>
+        <th class="num">SAEs</th><th class="num">CAEs confirmed</th><th class="num">CAEs assessed</th>
       </tr></thead>
       <tbody>
         ${summary.map((r) => `<tr>
@@ -1194,13 +1528,15 @@ function renderSafety() {
           <td class="num">${r.ae}</td>
           <td class="num ${r.sae ? 'flagged' : ''}">${r.sae}</td>
           <td class="num">${r.cae}</td>
-        </tr>`).join('') || '<tr><td colspan="5" class="attn-empty">No enrolled participants at this scope.</td></tr>'}
+          <td class="num muted-cell">${r.caeAll}</td>
+        </tr>`).join('') || '<tr><td colspan="6" class="attn-empty">No enrolled participants at this scope.</td></tr>'}
         ${summary.length > 1 ? `<tr class="total-row">
           <td>All sites</td>
           <td class="num">${tot.enrolled}</td>
           <td class="num">${tot.ae}</td>
           <td class="num">${tot.sae}</td>
           <td class="num">${tot.cae}</td>
+          <td class="num">${tot.caeAll}</td>
         </tr>` : ''}
       </tbody>
     </table></div>
@@ -1208,9 +1544,10 @@ function renderSafety() {
     <div class="fu-subtitle" style="margin-top:20px">Event detail</div>
     <div class="tracker-tabs" style="margin-bottom:12px">
       ${[['all', 'All', all.length],
-         ['ae', 'AE', all.filter((r) => r.type === 'AE').length],
-         ['sae', 'SAE', all.filter((r) => r.type === 'SAE').length],
-         ['cae', 'CAE', all.filter((r) => r.type === 'CAE').length]]
+         ['ae', 'AE', all.filter((r) => r.type === 'AE' && !r.gateNo).length],
+         ['sae', 'SAE', all.filter((r) => r.type === 'SAE' && !r.gateNo).length],
+         ['cae', 'CAE', all.filter((r) => r.type === 'CAE').length],
+         ...(flagged ? [['flagged', 'Flagged', flagged]] : [])]
         .map(([v, t, n]) => `<button class="tt-btn ${safetyType === v ? 'active' : ''}" onclick="setSafetyType('${v}')">${t} (${n})</button>`).join('')}
     </div>
     ${rows.length ? `<div class="table-scroll" style="max-height:460px; overflow:auto"><table class="detail-table">
@@ -1228,8 +1565,8 @@ function renderSafety() {
         <td class="idcell">${esc(r.id)}</td>
         ${currentSite === 'all' ? `<td>${esc(r.site)}</td>` : ''}
         <td>${esc(r.arm)} <span class="muted-cell">(Arm ${r.armNum})</span></td>
-        <td>${typeChip(r.type)}</td>
-        <td class="evcell">${esc(r.event)}</td>
+        <td>${typeChip(r)}</td>
+        <td class="evcell">${esc(r.event)}${r.instance ? `<span class="inst" title="Repeating instrument instance ${r.instance} in REDCap">#${r.instance}</span>` : ''}</td>
         <td>${esc(r.term)}</td>
         <td class="nowrap">${esc(r.start || '—')}</td>
         <td class="muted-cell">${esc(r.details)}</td>
@@ -1241,7 +1578,8 @@ function renderSafety() {
 /* ------------------------------------------------------ intensive monitoring */
 function renderIntensive() {
   const enrolled = sentinels().filter((p) => p.enrolled);
-  const blocks = ['s1', 's2', 'ewe'];
+  // Which blocks exist is decided by the REDCap designations for this arm, not assumed.
+  const blocks = [...new Set(enrolled.flatMap((p) => p.monitoring.map((b) => b.key)))];
   const labels = { s1: 'Season 1', s2: 'Season 2', ewe: 'Extreme weather event (EWE)' };
 
   const cards = blocks.map((key) => {
@@ -1257,8 +1595,9 @@ function renderIntensive() {
     const triggered = key === 'ewe';
 
     // per-day roll-up across participants
-    const dayLabels = ['D1', 'D2-6', 'D7', 'D8-13', 'D14'];
-    const widths = [9, 22, 9, 26, 9];
+    const SPAN = { D1: 9, 'D2-6': 22, D7: 9, 'D8-13': 26, D14: 9 };
+    const dayLabels = (all[0] ? all[0].days : []).map((d) => d.label);
+    const widths = dayLabels.map((l) => SPAN[l] || 10);
     const dayBar = dayLabels.map((lab, i) => {
       const done = all.filter((b) => b.days[i] && b.days[i].state === 'done').length;
       const share = started.length ? done / started.length : 0;
@@ -1360,8 +1699,12 @@ function renderTracker() {
     });
 
   const weekLabels = [];
-  const src = (trackerArm === 'sentinel' ? sentinels() : households()).find((p) => p.followUps.length);
+  const armList = trackerArm === 'sentinel' ? sentinels() : households();
+  const src = armList.find((p) => p.followUps.length);
   if (src) src.followUps.forEach((f) => weekLabels.push(f.label));
+  // Household contacts have fewer monitoring blocks than sentinels, so the column
+  // header names whichever blocks this arm actually has.
+  const monKeys = [...new Set(armList.flatMap((p) => p.monitoring.map((b) => b.key)))];
 
   const legend = Object.values(VSTATUS)
     .map((v) => `<span class="li"><span class="vdot" style="background:${v.colour}"></span>${v.label}</span>`).join('');
@@ -1437,7 +1780,7 @@ function renderTracker() {
         <th>ID</th>${currentSite === 'all' ? '<th>Site</th>' : ''}<th>Enrolled</th><th>Status</th>
         <th class="wk lead">Scr</th><th class="wk lead">W0</th>
         ${weekLabels.map((w) => `<th class="wk">${esc(w)}</th>`).join('')}
-        <th>S1·S2·EWE</th>
+        <th>${esc(monKeys.length ? monKeys.map((k) => k.toUpperCase()).join('·') : 'Monitoring')}</th>
       </tr></thead>
       <tbody>${bodyRows}</tbody>
     </table></div>` : `<div class="tracker-empty">No enrolled ${trackerArm} participants match at this scope.</div>`}`;
@@ -1450,10 +1793,6 @@ function renderTracker() {
 function setTrackerArm(a) { trackerArm = a; renderTracker(); }
 
 /* ---------------------------------------------------------- setup state */
-const APP_SHELL = EL('app').innerHTML;
-function restoreApp() {
-  if (!EL('siteTabs')) EL('app').innerHTML = APP_SHELL;
-}
 function renderSetup(message) {
   EL('status').innerHTML = '<span class="status-dot bad"></span>Not connected';
   EL('app').innerHTML = `<div class="setup">
@@ -1462,19 +1801,18 @@ function renderSetup(message) {
     <p>Add these in Netlify under <b>Site configuration → Environment variables</b>, then redeploy:</p>
     <pre>REDCAP_API_URL    https://redcap.uct.ac.za/api/
 REDCAP_API_TOKEN  &lt;project token for SENTINEL-01&gt;
-DASHBOARD_KEY     &lt;optional shared secret&gt;
-DASHBOARD_SITE    Oudtshoorn   (optional — this is the default)</pre>
+DASHBOARD_KEY     &lt;optional shared secret&gt;</pre>
     <p>The token stays inside the Netlify function. The browser only ever receives counts and a
-    de-identified participant table, filtered to this site on the server.</p>
+    de-identified participant table.</p>
     <p><button class="ghost" id="demo">View with sample data</button></p>
   </div>`;
   const b = EL('demo');
-  if (b) b.addEventListener('click', () => { DATA = sampleData(); DATA.demo = true; restoreApp(); applyScope(); render(); });
+  if (b) b.addEventListener('click', () => { DATA = sampleData(); DATA.demo = true; render(); });
 }
 
 /* ------------------------------------------------- sample data (no API) */
 function sampleData() {
-  const SITES = [SITE_SCOPE];
+  const SITES = ['DIMAMO HDSS', 'Masiphumelele', 'Oudtshoorn', 'Ganyesa', 'Klerksdorp', 'Potchefstroom'];
   const SCHED = {
     1: { labels: ['W4', 'W8', 'W12', 'W16', 'W20', 'W26', 'W30', 'W34', 'W38', 'W42', 'W46', 'W52'],
          offs: [27, 55, 83, 111, 139, 181, 209, 237, 265, 293, 321, 363],
@@ -1494,7 +1832,7 @@ function sampleData() {
   };
 
   const participants = [];
-  for (let i = 1; i <= 46; i++) {
+  for (let i = 1; i <= 78; i++) {
     const arm = rnd() < 0.62 ? 1 : 2;
     const site = SITES[Math.floor(rnd() * SITES.length)];
     const screen = add(today, -Math.floor(rnd() * 170) - 20);
@@ -1534,11 +1872,16 @@ function sampleData() {
       }
     }
 
-    const monitoring = ['s1', 's2', 'ewe'].map((key, bi) => {
-      const started = enrolled && arm === 1 && rnd() < (bi === 0 ? 0.55 : bi === 1 ? 0.12 : 0.18);
+    // Mirrors the real designations: sentinels run S1/S2/EWE over five sub-visits,
+    // household contacts only D1 and D14 of S1 and S2, with no EWE block.
+    const blockKeys = arm === 1 ? ['s1', 's2', 'ewe'] : ['s1', 's2'];
+    const dayDefs = arm === 1
+      ? [['D1', 0], ['D2-6', 1], ['D7', 6], ['D8-13', 7], ['D14', 13]]
+      : [['D1', 0], ['D14', 13]];
+    const monitoring = blockKeys.map((key, bi) => {
+      const started = enrolled && rnd() < (bi === 0 ? 0.55 : bi === 1 ? 0.12 : 0.18);
       const d1 = started ? add(enrolDate, 100 + bi * 150) : null;
-      const days = ['D1', 'D2-6', 'D7', 'D8-13', 'D14'].map((lab, di) => {
-        const off = [0, 1, 6, 7, 13][di];
+      const days = dayDefs.map(([lab, off]) => {
         const exp = d1 ? iso(add(d1, off)) : null;
         let state = 'not_started';
         if (started) {
@@ -1549,7 +1892,8 @@ function sampleData() {
       });
       const done = days.filter((d) => d.state === 'done').length;
       return { key, label: ['Season 1', 'Season 2', 'Extreme weather'][bi], started: d1 ? iso(d1) : null,
-        done, total: 5, state: done === 5 ? 'complete' : done > 0 ? 'in_progress' : 'not_started', days };
+        done, total: days.length,
+        state: done === days.length ? 'complete' : done > 0 ? 'in_progress' : 'not_started', days };
     });
 
     let cat = null; let reason = null;
@@ -1583,6 +1927,8 @@ function sampleData() {
       enrolmentCompleteness: enrolled ? { done: Math.max(6, Math.round(9 * (0.8 + rnd() * 0.2))), total: 9 } : null,
       screeningCompleteness: { done: Math.max(3, Math.round(5 * (0.8 + rnd() * 0.2))), total: 5 },
       siteSource: 'eCRF', siteMismatch: false, dag: null,
+      anchorField: rnd() < 0.88 ? 'datecaptured14' : 'esdate',
+      anchorLabel: 'Enrolment eCRF — Date Captured', anchorFallback: rnd() > 0.88, anchorUnparsed: null,
     });
   }
 
@@ -1602,9 +1948,12 @@ function sampleData() {
       const out = OUT[Math.floor(rnd() * OUT.length)];
       const serious = rnd() < 0.08;
       const ended = rnd() < 0.7 ? iso(add(start, Math.ceil(rnd() * 6))) : null;
+      // A small share of log entries contradict their own gate question, as happens
+      // when a term is typed and the gate is later answered No without clearing it.
+      const gateNo = rnd() < 0.07;
       p.safetyEvents.push({
         type: serious ? 'SAE' : 'AE', event: ev, term: TERMS[Math.floor(rnd() * TERMS.length)],
-        start: iso(start), stop: ended, severity: sev, outcome: out, sae: serious,
+        start: iso(start), stop: ended, severity: sev, outcome: out, sae: serious, gateNo,
         details: [sev, out, ended ? 'ended ' + ended : null].filter(Boolean).join(' · '),
       });
     }
@@ -1612,17 +1961,21 @@ function sampleData() {
       const ev = visitEvents[Math.floor(rnd() * visitEvents.length)];
       const start = add(new Date(p.enrolmentDate), Math.floor(rnd() * 150));
       const swab = rnd() < 0.6;
+      // Roughly a quarter of assessed episodes do not meet the protocol definition.
+      const confirmed = rnd() < 0.75;
       p.safetyEvents.push({
-        type: 'CAE', event: ev, term: 'Confirmed clinical asthma exacerbation',
+        type: 'CAE', event: ev,
+        term: confirmed ? 'Confirmed clinical asthma exacerbation' : 'Suspected, not confirmed',
         start: iso(start), stop: null, severity: null, outcome: 'Resolved',
-        nasalSwab: swab, confirmed: true, hospitalised: false,
+        nasalSwab: swab, confirmed, hospitalised: false,
         details: 'Resolved · ' + (swab ? 'nasal swab collected' : 'nasal swab NOT collected'),
       });
     }
     p.safetyEvents.sort((a, b) => a.start.localeCompare(b.start));
     p.adverse = {
-      ae: p.safetyEvents.filter((e) => e.type === 'AE').length,
-      sae: p.safetyEvents.filter((e) => e.type === 'SAE').length,
+      ae: p.safetyEvents.filter((e) => e.type === 'AE' && !e.gateNo).length,
+      sae: p.safetyEvents.filter((e) => e.type === 'SAE' && !e.gateNo).length,
+      conflicts: p.safetyEvents.filter((e) => e.gateNo).length,
       cae: p.safetyEvents.filter((e) => e.type === 'CAE' && e.confirmed).length,
     };
   });
@@ -1631,10 +1984,10 @@ function sampleData() {
     generatedAt: new Date().toISOString(), asOf: '2026-08-18', recordRows: participants.length * 8,
     participants,
     config: {
-      targets: { totalSentinels: 40, perSite: 40, studyStart: '2026-02-16', deadline: '2026-10-31',
-        bySite: { [SITE_SCOPE]: 40 } },
+      targets: { totalSentinels: 300, perSite: 40, studyStart: '2026-02-16', deadline: '2027-03-30',
+        bySite: { 'DIMAMO HDSS': 80, Masiphumelele: 60, Oudtshoorn: 40, Ganyesa: 40, Klerksdorp: 40, Potchefstroom: 40 } },
       rag: { enrolment: { green: 75, amber: 50 }, completion: { green: 90, amber: 80 } },
-      siteScope: SITE_SCOPE, sites: [SITE_SCOPE], unplacedRecords: 0,
+      fieldCount: 155, apiAccess: 'export',
     },
     summary: { siteQuality: { fromEcrf: participants.length, fromDag: 0, unassigned: 0, mismatches: [] } },
   };
@@ -1642,6 +1995,7 @@ function sampleData() {
 
 window.setSite = setSite;
 window.setTrackerArm = setTrackerArm;
+window.setAccrualView = setAccrualView;
 window.setSafetySort = setSafetySort;
 window.setSafetyType = setSafetyType;
 EL('refresh').addEventListener('click', () => load(true));

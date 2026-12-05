@@ -26,29 +26,11 @@ const rows = [
   { record_id: '5', redcap_event_name: 'screening_arm_1', date: '2026-01-14', age: '11', sexatbirth: '1', redcap_data_access_group: 'uct_ganyesa' },
   { record_id: '5', redcap_event_name: 'enrolment_w0_arm_1', asiqcalculation: '11', eqcalculation: '0', redcap_data_access_group: 'uct_ganyesa' },
 
-  // P7: Oudtshoorn screen-in-progress known only by REDCap's truncated DAG name
-  { record_id: '7', redcap_event_name: 'screening_arm_1', date: '2026-07-01', age: '8', redcap_data_access_group: 'wc_uctli_oudtshoor' },
-
   // P6: DAG that matches no known site — should appear under its own tidied name
   { record_id: '6', redcap_event_name: 'screening_arm_2', date: '2026-02-02', age: '6', redcap_data_access_group: 'new_clinic_site' },
 ];
 
-const now = new Date('2026-08-03T09:00:00Z');
-const out = metrics.build(rows, now); // default scope: Oudtshoorn (study-config.js)
-
-// ---- site-scope checks
-const assert = require('assert');
-assert.strictEqual(out.config.siteScope, 'Oudtshoorn');
-assert.ok(out.participants.every((p) => p.site === 'Oudtshoorn'), 'only Oudtshoorn participants are returned');
-assert.deepStrictEqual(out.participants.map((p) => p.id), ['2', '7'], 'eCRF site and truncated DAG both resolve to Oudtshoorn');
-assert.strictEqual(out.config.targets.totalSentinels, 40);
-assert.deepStrictEqual(Object.keys(out.config.targets.bySite), ['Oudtshoorn']);
-const all = metrics.build(rows, now, '');
-assert.strictEqual(all.participants.length, 7, 'empty scope gives the all-sites view');
-assert.strictEqual(metrics.build(rows, now, 'masiphumelele').participants.length, 2, 'scope is case-insensitive');
-assert.throws(() => metrics.build(rows, now, 'Oudsthoorn'), /Unknown site/, 'misspelt site is rejected');
-console.log('site-scope checks passed');
-
+const out = metrics.build(rows, new Date('2026-08-03T09:00:00Z'));
 
 console.log('asOf', out.asOf);
 console.log('totals', out.summary.totals);
