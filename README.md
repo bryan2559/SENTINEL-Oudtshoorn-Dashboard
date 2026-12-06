@@ -9,12 +9,21 @@ site **server-side**, before anything is sent to the browser. The page is not me
 showing one site out of six — the other five never leave the function. Opening developer
 tools on this deployment reveals Oudtshoorn participants and nothing else.
 
-The site bar shows a single Oudtshoorn tab, the By-site comparison table is hidden,
-and every figure — targets, RAG, pace, follow-up windows, safety events, the recruitment
-chart — is computed from Oudtshoorn's participants alone.
+The site bar shows a single Oudtshoorn tab. The By-site comparison table, the
+cumulative-recruitment chart and the data-governance panel are all omitted — the first
+two are cross-site views, and the governance facts are recorded in this README instead of
+on the page. The
+remaining figures — targets, RAG, pace, follow-up windows, safety events, eCRF
+completeness, the tracker — are computed from Oudtshoorn's participants alone.
 
-Oudtshoorn's target is **40 sentinels by 30 March 2027**, so the recruitment chart's
-protocol-pace line runs to 40 rather than to the study's 300.
+The data-handling position is unchanged and still holds for this deployment: the REDCap
+token carries **API Export rights only** and the code contains no import, update or
+delete call; 155 of the project's 2,461 fields are requested as an explicit allow-list,
+none of them flagged as an identifier in the data dictionary; and the token is held in the
+Netlify environment and never reaches the browser.
+
+Oudtshoorn's target is **40 sentinels by 30 March 2027**, and the arm band at the top of
+the page tracks progress against it.
 
 ## Deploy
 
