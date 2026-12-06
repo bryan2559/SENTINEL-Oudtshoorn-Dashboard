@@ -565,6 +565,7 @@
   @media (max-width:760px){ .accrual-svg{min-width:680px;} .chart-wrap{overflow-x:auto;} }
 
   /* ---- data governance note ---- */
+  .card:empty{display:none;}
   .card.gov{background:var(--card-alt);}
   .gov-head{display:flex; align-items:center; gap:10px; margin-bottom:12px;
     border-bottom:1px solid var(--border); padding-bottom:9px;}
@@ -760,6 +761,9 @@ function render() {
 /* ------------------------------------------------------- data governance */
 function renderGovernance() {
   const cfg = DATA.config || {};
+  // Omitted on a single-site deployment. The data-handling facts are unchanged and are
+  // recorded in that build's README; the panel is simply not shown to site teams.
+  if (cfg.siteFilter) { EL('governance').innerHTML = ''; return; }
   const n = cfg.fieldCount;
 
   EL('governance').innerHTML = `
@@ -1052,7 +1056,10 @@ function cumAt(dates, iso) {
 function renderAccrual() {
   const host = EL('accrual');
   const locked = (DATA.config && DATA.config.siteFilter) || null;
-  if (currentSite !== 'all' && !locked) { host.innerHTML = ''; return; }
+  // The recruitment chart is a study-wide, cross-site view. A single-site deployment
+  // does not carry it: that site's position against its own target is already on the
+  // arm band at the top of the page.
+  if (currentSite !== 'all' || locked) { host.innerHTML = ''; return; }
 
   const { start, end, today, series, allDates, cfg } = accrualData();
   if (locked) accrualView = 'total';
